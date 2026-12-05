@@ -48,6 +48,33 @@ MMU_GRADE_TABLE = [
 GRADE_LABELS = [g[0] for g in MMU_GRADE_TABLE]
 GRADE_POINTS = {g[0]: g[1] for g in MMU_GRADE_TABLE}
 
+def plan_target(target_cgpa, prior_cgpa, prior_credits, planned_credits):
+    """
+    What GPA is needed over `planned_credits` to finish on `target_cgpa`?
+
+    Returns {needed, status, best, worst, grade}:
+      status  "already" (needed <= 0: even all-F keeps the target), "reachable", or "unreachable" (needed > 4.00)
+      best    CGPA after a straight-A semester;  worst  CGPA after failing everything
+      grade   the lowest letter grade (as an average) that is enough, or None
+    """
+    prior_gp = (prior_cgpa or 0.0) * (prior_credits or 0)
+    total = (prior_credits or 0) + planned_credits
+    needed = (target_cgpa * total - prior_gp) / planned_credits
+    best = (prior_gp + 4.0 * planned_credits) / total
+    worst = prior_gp / total
+    grade = None
+    if 0 < needed <= 4.0:
+        enough = [(pts, label) for label, pts in MMU_GRADE_TABLE if pts >= needed - 1e-9 and pts > 0]
+        if enough:
+            grade = min(enough)[1].split("(")[0].strip()
+    status = "already" if needed <= 0 else ("unreachable" if needed > 4.0 + 1e-9 else "reachable")
+    return {"needed": max(needed, 0.0), "status": status, "best": best, "worst": worst, "grade": grade}
+
+
+def targets_default(career):
+    return 3.33 if "Bachelor" in career else 3.00
+
+
 def get_honours(cgpa, career):
     if career == "Bachelor's Degree":
         if cgpa >= 3.67: return ("First Class Honours",        "var(--warn-fg)")
@@ -227,6 +254,38 @@ def render_cgpa_calculator():
             st.warning("⚠️ GPA below 2.00 — Probation risk")
         if cgpa < 2.0 and cum_ch > 0:
             st.error("❌ CGPA below 2.00 — Cannot graduate")
+
+    # ── Target planner ─────────────────────────────────────────
+    st.markdown("#### 🎯 Plan a target")
+    st.caption("How well do I need to do this semester to reach a CGPA? Uses the previous results above.")
+    targets = {"Second Lower · 2.67": 2.67, "Second Upper · 3.33": 3.33, "First Class · 3.67": 3.67}         if "Bachelor" in career else {"Pass · 2.00": 2.00, "Credit · 3.00": 3.00, "Distinction · 3.50": 3.50}
+    st.session_state.setdefault("calc_target", targets_default(career))
+    st.session_state.setdefault("calc_planned", 15)
+
+    def _use_target():
+        chosen = st.session_state.get("calc_target_pick")
+        if chosen:
+            st.session_state["calc_target"] = targets[chosen]
+
+    st.pills("Quick targets", list(targets), key="calc_target_pick", label_visibility="collapsed",
+             on_change=_use_target)
+    t1, t2 = st.columns(2)
+    target = t1.number_input("Target CGPA", min_value=0.0, max_value=4.0, step=0.01, format="%.2f", key="calc_target")
+    planned = t2.number_input("Credits you will take", min_value=1, max_value=30, step=1, key="calc_planned")
+    if (prior_credits or 0) == 0:
+        st.info("Enter your current CGPA and credits completed above to get a useful plan. "
+                "Without them this assumes this semester is your first.")
+    plan = plan_target(target, prior_cgpa, prior_credits, planned)
+    if plan["status"] == "already":
+        st.success(f"You are already safe: even a failing semester would leave you at {plan['worst']:.2f}, "
+                   f"above {target:.2f}.")
+    elif plan["status"] == "unreachable":
+        st.error(f"{target:.2f} is out of reach with {planned} credits: a straight-A semester gives "
+                 f"{plan['best']:.2f}. Spread it over more credits or a later semester.")
+    else:
+        st.success(f"You need a semester GPA of **{plan['needed']:.2f}** over {planned} credits"
+                   + (f" — about an **{plan['grade']}** average." if plan["grade"] else "."))
+        st.caption(f"Range this semester: {plan['worst']:.2f} (fail everything) to {plan['best']:.2f} (all A).")
 
     st.markdown("---")
 

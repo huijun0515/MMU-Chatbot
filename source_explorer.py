@@ -159,7 +159,7 @@ def _reader():
             st.session_state.pop("src_view", None)
             st.rerun()
 
-        prev_col, jump_col, next_col, dl_col = st.columns([1, 1.2, 1, 1.6], vertical_alignment="bottom")
+        prev_col, jump_col, next_col = st.columns([1, 1, 1], vertical_alignment="bottom")
         if prev_col.button("Previous", icon=":material/chevron_left:", disabled=page <= 1,
                            key="src_prev", width="stretch"):
             view.update(page=page - 1, passage="")
@@ -173,14 +173,13 @@ def _reader():
         if int(jumped) != page:
             view.update(page=int(jumped), passage="")
             st.rerun(scope="fragment")
-        with dl_col:
-            _download(path, "dl_reader")
 
         if view.get("passage"):
-            st.markdown("<div class='muted'>Cited passage</div>"
-                        f"<div class='snippet'>{html.escape(view['passage'][:600])}"
-                        f"{'…' if len(view['passage']) > 600 else ''}</div>", unsafe_allow_html=True)
+            with st.expander("Cited passage", icon=":material/format_quote:"):
+                st.markdown(f"<div class='snippet'>{html.escape(view['passage'][:600])}"
+                            f"{'…' if len(view['passage']) > 600 else ''}</div>", unsafe_allow_html=True)
         _show_page(path, page - 1, view.get("passage"))
+        _download(path, "dl_reader")
 
 
 # ── page ──────────────────────────────────────────────────────────────────

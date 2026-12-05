@@ -160,6 +160,16 @@ check("Places: category pill filters to labs", "57 places" in text(at) and not a
 at.session_state["places_query"] = "zzzzqqq"; at.run()
 check("Places: no match shows a friendly message with Clear filters", "No places match" in text(at) and any(b.label == "Clear filters" for b in at.button))
 
+# ── Calculator target planner ───────────────────────────────────────────
+import cgpa_calculator as calc  # noqa: E402
+plan = calc.plan_target(3.67, 3.40, 60, 15)
+check("Calculator: unreachable target is reported with the best achievable CGPA", plan["status"] == "unreachable" and abs(plan["best"] - 3.52) < 0.01)
+plan = calc.plan_target(3.33, 3.20, 60, 15)  # (3.33*75 - 3.20*60) / 15 = 3.85
+check("Calculator: needed GPA matches the hand calculation", plan["status"] == "reachable" and abs(plan["needed"] - 3.85) < 0.01 and plan["grade"] == "A-", str(plan))
+check("Calculator: a target already safe is reported", calc.plan_target(2.0, 3.40, 60, 15)["status"] == "already")
+at = page("calculator"); at.run()
+check("Calculator page renders the planner without errors", "Plan a target" in text(at) and not at.exception, str(at.exception))
+
 # ── Assistant page ───────────────────────────────────────────────────────
 at = page("assistant"); at.run()
 t = text(at)
@@ -167,6 +177,12 @@ check("Assistant: welcome card + suggestion chips on an empty chat", "Campus Ass
 check("Assistant: 'nearest lecture hall' suggestion removed", "nearest lecture hall" not in t.lower())
 check("Assistant: chat input limited to 500 characters", at.chat_input[0].proto.max_chars == config.CHAT_MAX_CHARS)
 check("Assistant: privacy notice under the input", "logged anonymously" in t)
+
+at = page("assistant")
+at.session_state["messages"] = [{"role": "user", "content": "hi"}, {"role": "assistant", "content": "Hello!", "log_id": None}]
+at.session_state["chat_history"] = []
+at.run()
+check("Assistant: Regenerate is offered on the last answer only", len([b for b in at.button if b.label == "Regenerate"]) == 1 and not at.exception, str(at.exception))
 
 if "--llm" in sys.argv:
     at = page("assistant"); at.run()

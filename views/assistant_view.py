@@ -47,6 +47,16 @@ def _reset_chat():
     st.session_state.chat_history = []
 
 
+def _regenerate(last_answer):
+    """Drop the last answer (and its memory entry) and ask the same question again."""
+    question = html.unescape(st.session_state.messages[-2]["content"])
+    del st.session_state.messages[-2:]
+    if "log_id" in last_answer:  # a real answer was remembered; an error message was not
+        del st.session_state.chat_history[-2:]
+    st.session_state["quick_query"] = question
+    st.rerun()
+
+
 # ── message parts ─────────────────────────────────────────────────────────
 def _render_location_card(card, key):
     if not card:
@@ -183,11 +193,15 @@ def render_assistant_page():
         page_footer()
         return
 
+    last = len(st.session_state.messages) - 1
     for i, message in enumerate(st.session_state.messages):
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
             if message["role"] == "assistant":
                 _render_assistant_extras(message, message.get("log_id") or f"m{i}")
+                if i == last and i >= 1 and st.button("Regenerate", key=f"regen_{i}", type="tertiary",
+                                                      icon=":material/refresh:", help="Ask the same question again"):
+                    _regenerate(message)
 
     st.markdown("<div class='privacy-note'>Questions and answers are logged anonymously to improve this assistant — "
                 "no names or student IDs. See the privacy notice in the footer.</div>", unsafe_allow_html=True)

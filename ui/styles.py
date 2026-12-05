@@ -89,6 +89,12 @@ mark { background:#FDE68A; color:#111827; padding:0 2px; border-radius:3px; }
 .rd-title { font-weight:800; font-size:1.1rem; color:var(--text); }
 .doc-name { font-weight:700; color:var(--text); margin-bottom:2px; }
 
+/* reader controls stay on one row, even on a phone */
+.st-key-src_reader [data-testid="stHorizontalBlock"] { flex-wrap:nowrap !important; gap:.5rem; }
+.st-key-src_reader [data-testid="stColumn"] { min-width:0 !important; }
+.st-key-src_reader button { padding-left:.4rem; padding-right:.4rem; }
+.st-key-src_reader [data-testid="stColumn"]:has(.st-key-src_close) { min-width:104px !important; flex:0 0 104px !important; }
+
 /* ── places ──────────────────────────────────────────────────── */
 .loc-row { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); }
 .loc-code { font-family:ui-monospace, monospace; font-size:.8rem; color:var(--text-3); min-width:92px; }
