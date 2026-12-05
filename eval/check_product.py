@@ -154,7 +154,7 @@ check("Places: filter by verification status", "4 places" in text(at), text(at)[
 # ── Assistant page ───────────────────────────────────────────────────────
 at = page("assistant"); at.run()
 t = text(at)
-check("Assistant: welcome card + suggestion chips on an empty chat", "Welcome" in t and not at.exception)
+check("Assistant: welcome card + suggestion chips on an empty chat", "Campus Assistant" in t and "Academic answers" in t and not at.exception)
 check("Assistant: 'nearest lecture hall' suggestion removed", "nearest lecture hall" not in t.lower())
 check("Assistant: chat input limited to 500 characters", at.chat_input[0].proto.max_chars == config.CHAT_MAX_CHARS)
 check("Assistant: privacy notice under the input", "logged anonymously" in t)
