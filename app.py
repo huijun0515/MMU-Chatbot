@@ -16,7 +16,7 @@ Everything else lives elsewhere on purpose:
 import streamlit as st
 
 st.set_page_config(page_title="MMU Campus Assistant", page_icon="🎓", layout="wide",
-                   initial_sidebar_state="expanded")
+                   initial_sidebar_state="auto")
 
 from app_pages import build_pages  # noqa: E402
 from ui import nav  # noqa: E402

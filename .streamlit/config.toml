@@ -33,5 +33,8 @@ secondaryBackgroundColor = "#15306B"
 textColor = "#FFFFFF"
 linkColor = "#FFFFFF"
 
+[client]
+toolbarMode = "minimal"
+
 [server]
 maxUploadSize = 20

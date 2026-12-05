@@ -45,7 +45,7 @@ BASE_CSS = """
 .pg-footer { color:var(--text-3); font-size:.78rem; margin-top:40px; padding-top:12px; border-top:1px solid var(--border); }
 
 /* the logo has dark-blue parts: sit it on a white pill so it reads on the blue sidebar */
-img[data-testid="stLogo"] { background:#fff; padding:5px 10px; border-radius:10px; }
+img[data-testid="stSidebarLogo"], img[data-testid="stLogo"] { background:#fff; padding:5px 10px; border-radius:10px; }
 
 /* ── shared atoms ────────────────────────────────────────────── */
 .chip { display:inline-block; background:var(--chip-bg); color:var(--chip-fg); font-size:.72rem; font-weight:700;
@@ -71,6 +71,14 @@ mark { background:#FDE68A; color:#111827; padding:0 2px; border-radius:3px; }
 /* ── chat ────────────────────────────────────────────────────── */
 .welcome { background:linear-gradient(135deg, var(--mmu-blue-dark) 0%, var(--mmu-blue) 100%); color:#fff;
            border-radius:18px; padding:26px 28px; margin-bottom:14px; }
+.feature-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:0 0 18px; }
+.feature { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:16px; display:flex;
+           flex-direction:column; gap:4px; transition:box-shadow .15s, transform .15s; }
+.feature:hover { box-shadow:var(--shadow); transform:translateY(-1px); }
+.feature-icon { font-size:1.4rem; }
+.feature b { color:var(--text); }
+.feature span { color:var(--text-3); font-size:.85rem; line-height:1.45; }
+.try-label { font-size:.72rem; font-weight:700; letter-spacing:.08em; color:var(--text-3); text-transform:uppercase; margin:2px 0 6px; }
 .welcome h2 { color:#fff !important; margin:0 0 6px; font-size:1.5rem; }
 .welcome p { color:rgba(255,255,255,.85); margin:0; }
 .cite { display:inline-block; background:var(--chip-bg); color:var(--chip-fg); border-radius:8px;
@@ -150,6 +158,7 @@ mark { background:#FDE68A; color:#111827; padding:0 2px; border-radius:3px; }
 
 /* ── phones ──────────────────────────────────────────────────── */
 @media (max-width: 640px) {
+  .feature-grid { grid-template-columns:1fr; }
   .block-container { padding-left:1rem; padding-right:1rem; }
   .pg-title { font-size:1.6rem; }
   .st-key-ev_hero [data-testid="stColumn"]:first-child { min-height:210px; }

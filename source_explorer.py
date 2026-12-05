@@ -182,11 +182,11 @@ def render_source_explorer_page():
     # ── Browse all documents ────────────────────────────────────
     st.subheader("Browse all documents")
     browse = files if doc_filter == "All documents" else [doc_filter]
-    st.caption(f"{len(files)} document(s) in the knowledge base.")
+    st.caption(f"{len(files)} document{'s' if len(files) != 1 else ''} in the knowledge base.")
     for f in browse:
         path = os.path.join(DATA_DIR, f)
         n_pages = _page_count(path, os.path.getmtime(path))
-        label = f"📄 {f}" + (f"  ·  {n_pages} pages" if n_pages else "")
+        label = f"📄 {f}" + (f"  ·  {n_pages} page{'s' if n_pages != 1 else ''}" if n_pages else "")
         with st.expander(label):
             if n_pages and n_pages > 0:
                 page_no = st.number_input("Go to page", min_value=1, max_value=n_pages, value=1, step=1, key=f"pageno_{f}")

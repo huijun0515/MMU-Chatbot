@@ -27,6 +27,11 @@ SUGGESTIONS = [
     "When is the convocation ceremony?",
     "Any events this week?",
 ]
+FEATURES = [
+    ("📘", "Academic answers", "Regulations, calendar and scholarships, each answer linked to the exact PDF page."),
+    ("📍", "Campus places", "Rooms, labs and offices with floor, hours, contact and a verification status."),
+    ("🗓️", "Live events", "What is on this week, with venue and registration link."),
+]
 WELCOME = ("Hello! I am the MMU Campus Assistant. Ask me about academic regulations, the calendar, "
            "scholarships, opening hours, campus locations or upcoming events — in English, Bahasa Melayu or 中文.")
 
@@ -158,7 +163,12 @@ def render_assistant_page():
 
     prompt = None
     if not st.session_state.messages:
-        st.markdown(f"<div class='welcome'><h2>👋 Welcome</h2><p>{WELCOME}</p></div>", unsafe_allow_html=True)
+        st.markdown(f"<div class='welcome'><h2>Hi, I'm your MMU Campus Assistant</h2><p>{WELCOME}</p></div>",
+                    unsafe_allow_html=True)
+        st.markdown("<div class='feature-grid'>" + "".join(
+            f"<div class='feature'><div class='feature-icon'>{icon}</div><b>{title}</b><span>{text}</span></div>"
+            for icon, title, text in FEATURES) + "</div>", unsafe_allow_html=True)
+        st.markdown("<div class='try-label'>Try asking</div>", unsafe_allow_html=True)
         picked = st.pills("Try asking", SUGGESTIONS, key=f"suggest_{len(st.session_state.messages)}",
                           label_visibility="collapsed")
         if picked:

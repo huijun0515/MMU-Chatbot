@@ -198,13 +198,10 @@ def render_events_page():
     _init_db_once()
     now = db.now()
 
-    head, search = st.columns([3, 1.4])
-    with head:
-        page_header("Events", "Talks, career fairs, sports and club activities happening on campus.",
-                    eyebrow="MMU Melaka · Campus Life")
-    with search:
-        query = st.text_input("Search", placeholder="🔎 Search events, venues, organisers", key="ev_search",
-                              label_visibility="collapsed").strip()
+    page_header("Events", "Talks, career fairs, sports and club activities happening on campus.",
+                eyebrow="MMU Melaka · Campus Life")
+    query = st.text_input("Search", placeholder="Search events, venues, organisers", key="ev_search",
+                          icon=":material/search:", label_visibility="collapsed").strip()
 
     upcoming = db.upcoming_events(now)
     past = db.past_events(now)

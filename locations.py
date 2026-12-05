@@ -340,7 +340,7 @@ def render_directory_page():
 
     map_path = os.path.join(config.DATA_DIR, "Melaka campus map.pdf")
     if os.path.exists(map_path):
-        with st.expander("Official campus map (Melaka)", expanded=True, icon=":material/map:"):
+        with st.expander("Official campus map (Melaka)", expanded=False, icon=":material/map:"):
             png = _campus_map_png(map_path, os.path.getmtime(map_path))
             if png:
                 st.image(png, use_container_width=True)
