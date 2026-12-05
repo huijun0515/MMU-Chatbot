@@ -17,6 +17,7 @@ create_stuff_documents_chain, with these additions:
 
 import datetime
 import os
+import re
 from dataclasses import dataclass
 
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder, PromptTemplate
@@ -130,10 +131,41 @@ def _source_labels(context_docs):
     return list(dict.fromkeys(labels))
 
 
-def _citations(context_docs, limit=3):
-    """[{doc, page, passage, label}] — one per (document, page), most relevant first, at most `limit`."""
+_WORD = re.compile(r"[a-z0-9]{3,}")
+_STOP = frozenset("the and for are was were this that with from have has had not but you your can will may all any "
+                  "its their they them such shall must been being also than then only into more other which who".split())
+
+
+def _terms(text):
+    return {w for w in _WORD.findall(text.lower()) if w not in _STOP}
+
+
+def _support(answer_terms, passage):
+    """Share of the answer's distinctive words that this passage contains (0..1)."""
+    if not answer_terms:
+        return 0.0
+    return len(answer_terms & _terms(passage)) / len(answer_terms)
+
+
+def _citations(context_docs, limit=3, answer=""):
+    """
+    [{doc, page, passage, label}] — one per (document, page), at most `limit`.
+
+    With an answer, passages are ordered by how much of the answer they actually
+    support and ones that barely overlap it are dropped (the retrieval order only
+    says what looked similar to the *question*). Without one, retrieval order is kept.
+    """
+    answer_terms = _terms(answer)
+    scored = []
+    for rank, d in enumerate(context_docs):
+        scored.append((_support(answer_terms, d.page_content) if answer_terms else 0.0, rank, d))
+    if answer_terms:
+        best = max(sc for sc, _, _ in scored) if scored else 0.0
+        floor = max(config.CITATION_MIN_SUPPORT, best * config.CITATION_RELATIVE_FLOOR)
+        kept = [t for t in scored if t[0] >= floor] or scored[:1]
+        scored = sorted(kept, key=lambda t: (-t[0], t[1]))
     seen, out = set(), []
-    for d in context_docs:
+    for _, _, d in scored:
         if len(out) >= limit:
             break
         doc = d.metadata.get("source_file") or "Unknown Source"
@@ -189,14 +221,15 @@ class StreamedAnswer:
         grounded = bool(self.context)
         if grounded and config.GROUNDING_GATE_ENABLED and _is_no_answer(self.answer):
             grounded = False  # the model itself said it found nothing
+        citations = _citations(self.context, answer=self.answer) if grounded else []
         res = {
             "answer": self.answer,
             "context": self.context,
             "intent": self.intent,
             "language": language.detect(self.question),
             "grounded": grounded,
-            "sources": _source_labels(self.context) if grounded else [],
-            "citations": _citations(self.context) if grounded else [],
+            "sources": list(dict.fromkeys(c["doc"] for c in citations)),
+            "citations": citations,
             "log_id": None,
         }
         if self.log:

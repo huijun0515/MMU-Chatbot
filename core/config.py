@@ -199,3 +199,8 @@ QUERY_EXPANSIONS = {
     "january": "jan", "february": "feb", "march": "mar", "april": "apr", "june": "jun", "july": "jul",
     "august": "aug", "september": "sep", "october": "oct", "november": "nov", "december": "dec",
 }
+
+# Citations: a passage is cited only if it contains at least this share of the answer's
+# distinctive words, and at least this fraction of the best passage's share.
+CITATION_MIN_SUPPORT = 0.12
+CITATION_RELATIVE_FLOOR = 0.5
