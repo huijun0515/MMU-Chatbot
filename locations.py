@@ -34,7 +34,7 @@ from ui.layout import page_footer, page_header
 
 LOCATIONS_DIR = config.LOCATIONS_DIR
 
-PLACES_PAGE_LIMIT = 60
+PLACES_PAGE_LIMIT = 40
 CATEGORIES = ["Classroom", "Lecture Hall", "Tutorial Room", "Lab", "Office", "Faculty", "Facility",
               "Building", "Hostel", "Landmark", "Other"]
 
@@ -290,7 +290,7 @@ def _place_dialog(loc_id):
         return
     p = image_path(rec.get("image", ""))
     if p:
-        st.image(p, use_container_width=True)
+        st.image(p, width="stretch")
     st.markdown(f"<span class='chip'>{_esc(rec.get('category', ''))}</span>"
                 + status_badge_html(rec.get("verification_status")), unsafe_allow_html=True)
     st.markdown(f"<div style='font-size:1.4rem;font-weight:800'>{_esc(rec.get('name', ''))}</div>", unsafe_allow_html=True)
@@ -308,7 +308,7 @@ def _place_dialog(loc_id):
     if rec.get("source"):
         st.caption(f"Source: {rec['source']}")
     if st.button("Ask the assistant about this place", type="primary", icon=":material/forum:",
-                 key=f"ask_{loc_id}", use_container_width=True):
+                 key=f"ask_{loc_id}", width="stretch"):
         from ui import nav
         nav.switch("assistant", quick_query=_ask_question(rec))
 
@@ -318,35 +318,62 @@ def _esc(text):
     return html.escape(str(text or ""))
 
 
-def _place_row(rec, key):
-    c1, c2, c3 = st.columns([5, 2.2, 1.1], vertical_alignment="center")
+# Offices, facilities, faculties… — what students look for first. Rooms are browsed by building.
+KEY_CATEGORIES = {"Office", "Facility", "Faculty", "Hostel", "Landmark", "Building"}
+_BUILDING_ALIASES = {"cdp": "CDP building", "common lecture complex": "Common Lecture Complex (CLC)",
+                     "faculty of business building": "Faculty of Business (FOB) building",
+                     "faculty of engineering and technology building": "Faculty of Engineering and Technology (FET) building"}
+
+
+def _building_label(rec):
+    """One display name per building (the data spells some of them several ways)."""
+    b = (rec.get("building") or "").strip()
+    if not b:
+        return "Other"
+    if b.lower().startswith("building shared with"):
+        return "Shared offices"
+    return _BUILDING_ALIASES.get(b.lower(), b)
+
+
+def _row_summary(rec):
     sub = " · ".join(x for x in (rec.get("category"), rec.get("floor")) if x)
     code = rec.get("code", "")
-    with c1:
-        st.markdown(
-            f"<div class='loc-name'>{_esc(rec.get('name', ''))}"
+    return (f"<div class='loc-name'>{_esc(rec.get('name', ''))}"
             + (f" <span class='loc-code'>{_esc(code)}</span>" if code and code != rec.get("name") else "")
-            + f"</div><div class='loc-sub'>{_esc(sub)}</div>", unsafe_allow_html=True)
+            + f"</div><div class='loc-sub'>{_esc(sub)}</div>")
+
+
+def _place_row(rec, key):
+    c1, c2, c3 = st.columns([5, 2.2, 1.1], vertical_alignment="center")
+    with c1:
+        st.markdown(_row_summary(rec), unsafe_allow_html=True)
     with c2:
         st.markdown(status_badge_html(rec.get("verification_status")) or "&nbsp;", unsafe_allow_html=True)
     with c3:
-        if st.button("Details", key=f"pl_{key}", type="tertiary"):
+        if st.button("Details", key=f"pl_{key}", icon=":material/chevron_right:", icon_position="right", type="tertiary"):
             _place_dialog(rec["id"])
+
+
+def _place_card(rec, key):
+    with st.container(border=True, key=f"plc_{key}"):
+        st.markdown(_row_summary(rec) + (f"<div class='loc-sub'>🏢 {_esc(_building_label(rec))}</div>"
+                                         if rec.get("building") else ""), unsafe_allow_html=True)
+        if rec.get("opening_hours"):
+            st.markdown(f"<div class='loc-sub'>🕒 {_esc(rec['opening_hours'])}</div>", unsafe_allow_html=True)
+        left, right = st.columns([1.4, 1], vertical_alignment="center")
+        left.markdown(status_badge_html(rec.get("verification_status")) or "&nbsp;", unsafe_allow_html=True)
+        if right.button("Details", key=f"pl_{key}", icon=":material/chevron_right:", icon_position="right", type="tertiary"):
+            _place_dialog(rec["id"])
+
+
+def _clear_place_filters():
+    st.session_state.update(places_query="", places_category="All", places_building="All", places_status="All",
+                            places_shown=PLACES_PAGE_LIMIT)
 
 
 def render_directory_page():
     page_header("Places", "Find classrooms, labs, offices and facilities around the Melaka campus.",
                 eyebrow="Campus directory")
-
-    map_path = os.path.join(config.DATA_DIR, "Melaka campus map.pdf")
-    if os.path.exists(map_path):
-        with st.expander("Official campus map (Melaka)", expanded=False, icon=":material/map:"):
-            png = _campus_map_png(map_path, os.path.getmtime(map_path))
-            if png:
-                st.image(png, use_container_width=True)
-            with open(map_path, "rb") as fh:
-                st.download_button("Download map (PDF)", fh.read(), file_name="MMU Melaka campus map.pdf",
-                                   mime="application/pdf", icon=":material/download:")
 
     items = list_locations()
     if not items:
@@ -354,41 +381,106 @@ def render_directory_page():
         page_footer()
         return
 
-    st.session_state.setdefault("places_query", "")
-    query = st.text_input("Search", key="places_query", placeholder="Room code, name, old code or alias — e.g. MNCR1001, Unix Lab, FBLR0006A",
-                          icon=":material/search:")
-    f1, f2, f3 = st.columns(3)
-    buildings = sorted({r.get("building", "") for r in items if r.get("building")})
-    categories = sorted({r.get("category", "") for r in items if r.get("category")})
-    building = f1.selectbox("Building", ["All"] + buildings)
-    category = f2.selectbox("Category", ["All"] + categories)
-    status = f3.selectbox("Verification", list(STATUS_FILTERS))
+    for key, default in (("places_query", ""), ("places_category", "All"), ("places_building", "All"),
+                         ("places_status", "All")):
+        st.session_state.setdefault(key, default)
 
-    wanted = STATUS_FILTERS[status]
+    st.text_input("Search", key="places_query", label_visibility="collapsed", icon=":material/search:",
+                  placeholder="Search a room code, name, old code or alias — e.g. MNCR1001, Unix Lab, FBLR0006A")
+    counts = {}
+    for r in items:
+        counts[r.get("category") or "Other"] = counts.get(r.get("category") or "Other", 0) + 1
+    category_names = sorted(counts, key=lambda c: -counts[c])
+    st.pills("Category", ["All"] + category_names, key="places_category", label_visibility="collapsed",
+             format_func=lambda c: c if c == "All" else f"{c} · {counts[c]}", default="All")
+
+    buildings = sorted({_building_label(r) for r in items})
+    with st.popover("More filters", icon=":material/tune:"):
+        st.selectbox("Building", ["All"] + buildings, key="places_building")
+        st.selectbox("Verification", list(STATUS_FILTERS), key="places_status",
+                     help="Rooms from the older unofficial list may have changed.")
+
+    query = st.session_state["places_query"]
+    category = st.session_state["places_category"] or "All"  # None when the pill is un-selected
+    building, status = st.session_state["places_building"], st.session_state["places_status"]
+    wanted = STATUS_FILTERS.get(status)
     filtered = [
         r for r in items
         if _match(r, query)
-        and (building == "All" or r.get("building") == building)
-        and (category == "All" or r.get("category") == category)
+        and (category == "All" or (r.get("category") or "Other") == category)
+        and (building == "All" or _building_label(r) == building)
         and (wanted is None or _status_key(r.get("verification_status")) in wanted)
     ]
+    filtering = bool(query.strip()) or category != "All" or building != "All" or status != "All"
+
     if not filtered:
-        st.info("No places match your search. Try the room code, the building, or a shorter word.")
+        st.markdown("<div class='empty'>No places match. Try the room code, a shorter word, or clear the filters.</div>",
+                    unsafe_allow_html=True)
+        st.button("Clear filters", on_click=_clear_place_filters, icon=":material/filter_alt_off:")
+        _map_section()
         page_footer()
         return
 
-    st.caption(f"{len(filtered)} place{'s' if len(filtered) != 1 else ''}"
-               + (f" — showing the first {PLACES_PAGE_LIMIT}; narrow the search to see the rest"
-                  if len(filtered) > PLACES_PAGE_LIMIT else ""))
-    shown = filtered[:PLACES_PAGE_LIMIT]
-    groups = {}
-    for r in shown:
-        groups.setdefault(r.get("building") or "Other", []).append(r)
-    for bname in sorted(groups):
-        st.markdown(f"#### 🏢 {_esc(bname)} <span class='muted'>· {len(groups[bname])}</span>", unsafe_allow_html=True)
-        for r in sorted(groups[bname], key=lambda x: (x.get("name") or "").lower()):
-            _place_row(r, r["id"])
+    if not filtering:
+        _browse_view(items)
+    else:
+        top, clear = st.columns([4, 1.2], vertical_alignment="center")
+        top.caption(f"{len(filtered)} place{'s' if len(filtered) != 1 else ''}")
+        clear.button("Clear filters", on_click=_clear_place_filters, icon=":material/filter_alt_off:",
+                     width="stretch")
+        _result_list(sorted(filtered, key=lambda r: (_building_label(r), (r.get("name") or "").lower())))
+    _map_section()
     page_footer()
+
+
+def _browse_view(items):
+    """Unfiltered landing: offices and facilities first, then rooms grouped by building."""
+    key_places = [r for r in items if (r.get("category") or "") in KEY_CATEGORIES]
+    rooms = [r for r in items if (r.get("category") or "") not in KEY_CATEGORIES]
+    if key_places:
+        st.markdown(f"#### Offices & facilities <span class='muted'>· {len(key_places)}</span>", unsafe_allow_html=True)
+        cols = st.columns(2)
+        for i, r in enumerate(sorted(key_places, key=lambda x: (x.get("name") or "").lower())):
+            with cols[i % 2]:
+                _place_card(r, r["id"])
+    if rooms:
+        st.markdown(f"#### Classrooms & labs by building <span class='muted'>· {len(rooms)}</span>", unsafe_allow_html=True)
+        groups = {}
+        for r in rooms:
+            groups.setdefault(_building_label(r), []).append(r)
+        for name in sorted(groups, key=lambda n: -len(groups[n])):
+            with st.expander(f"{name} · {len(groups[name])}", icon=":material/apartment:"):
+                for r in sorted(groups[name], key=lambda x: (x.get("name") or "").lower()):
+                    _place_row(r, r["id"])
+
+
+def _result_list(rows):
+    """Flat results grouped by building, with 'Show more' instead of a silent cut-off."""
+    shown = st.session_state.setdefault("places_shown", PLACES_PAGE_LIMIT)
+    groups = {}
+    for r in rows[:shown]:
+        groups.setdefault(_building_label(r), []).append(r)
+    for name, group in groups.items():
+        st.markdown(f"<div class='try-label'>{_esc(name)} · {len(group)}</div>", unsafe_allow_html=True)
+        for r in group:
+            _place_row(r, r["id"])
+    if len(rows) > shown:
+        if st.button(f"Show more ({len(rows) - shown} more)", icon=":material/expand_more:", key="places_more"):
+            st.session_state["places_shown"] = shown + PLACES_PAGE_LIMIT
+            st.rerun()
+
+
+def _map_section():
+    map_path = os.path.join(config.DATA_DIR, "Melaka campus map.pdf")
+    if not os.path.exists(map_path):
+        return
+    with st.expander("Official campus map (Melaka)", expanded=False, icon=":material/map:"):
+        png = _campus_map_png(map_path, os.path.getmtime(map_path))
+        if png:
+            st.image(png, width="stretch")
+        with open(map_path, "rb") as fh:
+            st.download_button("Download map (PDF)", fh.read(), file_name="MMU Melaka campus map.pdf",
+                               mime="application/pdf", icon=":material/download:")
 
 
 # ──────────────────────────────────────────────────────────────
@@ -408,11 +500,11 @@ def _confirm_delete_location(loc_id):
         return
     st.write(f"**{rec.get('name', '')}** ({rec.get('code') or rec['id']}) will be removed from the directory and the assistant.")
     c1, c2 = st.columns(2)
-    if c1.button("Delete", type="primary", key=f"yes_loc_{loc_id}", use_container_width=True):
+    if c1.button("Delete", type="primary", key=f"yes_loc_{loc_id}", width="stretch"):
         delete_location(loc_id)
         st.cache_resource.clear()
         st.rerun()
-    if c2.button("Cancel", key=f"no_loc_{loc_id}", use_container_width=True):
+    if c2.button("Cancel", key=f"no_loc_{loc_id}", width="stretch"):
         st.rerun()
 
 
@@ -467,7 +559,7 @@ def _admin_table():
     original = {r["id"]: {c: r.get(c, "") or "" for c in _EDIT_COLUMNS} for r in rows}
     frame = pd.DataFrame([{"id": r["id"], **original[r["id"]]} for r in rows]).set_index("id")
     edited = st.data_editor(
-        frame, key="loc_editor", use_container_width=True, height=420, num_rows="fixed",
+        frame, key="loc_editor", width="stretch", height=420, num_rows="fixed",
         disabled=["code"],
         column_config={
             "category": st.column_config.SelectboxColumn("category", options=CATEGORIES),
@@ -488,7 +580,7 @@ def _admin_table():
     d1, d2 = st.columns([4, 1], vertical_alignment="bottom")
     pick = d1.selectbox("Place", [r["id"] for r in items], key="loc_delete_pick",
                         format_func=lambda i: next((f"{r['name']} ({r.get('code') or i})" for r in items if r["id"] == i), i))
-    if d2.button("Delete…", key="loc_delete_go", use_container_width=True):
+    if d2.button("Delete…", key="loc_delete_go", width="stretch"):
         _confirm_delete_location(pick)
 
 

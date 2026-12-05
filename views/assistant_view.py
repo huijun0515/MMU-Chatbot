@@ -54,7 +54,7 @@ def _render_location_card(card, key):
     with st.container(border=True):
         sub = " · ".join(x for x in [card.get("building", ""), card.get("floor", "")] if x)
         if card.get("image_path"):
-            st.image(card["image_path"], use_container_width=True)
+            st.image(card["image_path"], width="stretch")
         st.markdown(f"**📍 {html.escape(card.get('name', ''))}**" + (f" — {html.escape(sub)}" if sub else "")
                     + "<br>" + status_badge_html(card.get("status")), unsafe_allow_html=True)
         if card.get("opening_hours"):
@@ -74,13 +74,13 @@ def _render_citations(citations, key):
         with cols[i % len(cols)]:
             if c["type"] == "pdf" and c["page"]:
                 if st.button(c["label"], key=f"cite_{key}_{i}", icon=":material/description:",
-                             help="Open this page in Sources with the passage highlighted", use_container_width=True):
+                             help="Open this page in Sources with the passage highlighted", width="stretch"):
                     nav.switch("sources", source_focus={"doc": c["doc"], "page": c["page"], "passage": c["passage"]})
             elif c["type"] == "location":
-                if st.button(c["label"], key=f"cite_{key}_{i}", icon=":material/location_on:", use_container_width=True):
+                if st.button(c["label"], key=f"cite_{key}_{i}", icon=":material/location_on:", width="stretch"):
                     nav.switch("places")
             elif c["type"] == "event":
-                if st.button(c["label"], key=f"cite_{key}_{i}", icon=":material/event:", use_container_width=True):
+                if st.button(c["label"], key=f"cite_{key}_{i}", icon=":material/event:", width="stretch"):
                     nav.switch("events")
             else:
                 st.markdown(f"<span class='cite'>📄 {html.escape(c['label'])}</span>", unsafe_allow_html=True)
@@ -136,13 +136,13 @@ def _voice_panel():
             st.text_area("Transcript — fix anything misheard (e.g. room codes) before sending", key="voice_text",
                          max_chars=config.CHAT_MAX_CHARS)
             c1, c2 = st.columns(2)
-            if c1.button("Send", type="primary", key="voice_send", use_container_width=True, icon=":material/send:"):
+            if c1.button("Send", type="primary", key="voice_send", width="stretch", icon=":material/send:"):
                 text = st.session_state.voice_text.strip()
                 if text:
                     st.session_state.voice_query = (text, text != st.session_state.voice_raw)
                     _reset_voice()
                     st.rerun()
-            if c2.button("Discard", key="voice_discard", use_container_width=True):
+            if c2.button("Discard", key="voice_discard", width="stretch"):
                 _reset_voice()
                 st.rerun()
 
@@ -157,7 +157,7 @@ def render_assistant_page():
         page_header("Assistant", "Grounded answers from official MMU documents and the campus directory.",
                     eyebrow="MMU Campus Assistant")
     with actions:
-        if st.session_state.messages and st.button("New chat", icon=":material/add_comment:", use_container_width=True):
+        if st.session_state.messages and st.button("New chat", icon=":material/add_comment:", width="stretch"):
             _reset_chat()
             st.rerun()
 

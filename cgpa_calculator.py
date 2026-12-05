@@ -160,11 +160,11 @@ def render_cgpa_calculator():
 
         ba1, ba2 = st.columns(2)
         with ba1:
-            if st.button("➕  Add Course", use_container_width=True):
+            if st.button("➕  Add Course", width="stretch"):
                 st.session_state.subjects.append({"id": str(uuid.uuid4()), "name": "", "credits": 3, "grade": GRADE_LABELS[0]})
                 st.rerun()
         with ba2:
-            if st.button("🗑️  Reset All", use_container_width=True):
+            if st.button("🗑️  Reset All", width="stretch"):
                 st.session_state.subjects = [
                     {"id": str(uuid.uuid4()), "name": "", "credits": 3, "grade": GRADE_LABELS[0]},
                     {"id": str(uuid.uuid4()), "name": "", "credits": 3, "grade": GRADE_LABELS[0]},

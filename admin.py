@@ -188,11 +188,11 @@ def _confirm_delete_source(name):
     st.write(f"**{name}** will be removed from the knowledge base and its PDF deleted from disk. "
              "Answers will no longer cite it.")
     c1, c2 = st.columns(2)
-    if c1.button("Remove", type="primary", key=f"yes_src_{name}", use_container_width=True):
+    if c1.button("Remove", type="primary", key=f"yes_src_{name}", width="stretch"):
         _delete_source(get_vector_db(), name)
         st.cache_resource.clear()
         st.rerun()
-    if c2.button("Cancel", key=f"no_src_{name}", use_container_width=True):
+    if c2.button("Cancel", key=f"no_src_{name}", width="stretch"):
         st.rerun()
 
 
@@ -262,17 +262,17 @@ def _render_insights():
         st.bar_chart(summ["per_day"])
     with c2:
         st.markdown("**Chit-chat vs knowledge**")
-        st.dataframe(summ["intent"], use_container_width=True)
+        st.dataframe(summ["intent"], width="stretch")
         st.markdown("**Language · input**")
-        st.dataframe(summ["language"], use_container_width=True)
-        st.dataframe(summ["input_mode"], use_container_width=True)
+        st.dataframe(summ["language"], width="stretch")
+        st.dataframe(summ["input_mode"], width="stretch")
 
     st.markdown("**Top questions**")
-    st.dataframe(summ["top_questions"].rename(columns={"example": "question"}), use_container_width=True, hide_index=True)
+    st.dataframe(summ["top_questions"].rename(columns={"example": "question"}), width="stretch", hide_index=True)
 
     st.markdown("**Knowledge gaps — questions the assistant could not answer**")
     if len(summ["gaps"]):
-        st.dataframe(summ["gaps"].rename(columns={"example": "question"}), use_container_width=True, hide_index=True)
+        st.dataframe(summ["gaps"].rename(columns={"example": "question"}), width="stretch", hide_index=True)
         st.caption("Add or update a document (Knowledge base tab) or a place (Locations tab) to close these gaps.")
     else:
         st.success("No unanswered questions in this period.")
@@ -295,7 +295,7 @@ def render_admin_page():
         return
 
     top = st.columns([6, 1])
-    if top[1].button("Log out", icon=":material/logout:", use_container_width=True):
+    if top[1].button("Log out", icon=":material/logout:", width="stretch"):
         _logout()
         st.rerun()
 

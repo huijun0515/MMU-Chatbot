@@ -85,6 +85,10 @@ mark { background:#FDE68A; color:#111827; padding:0 2px; border-radius:3px; }
         padding:3px 9px; font-size:.78rem; margin:2px 6px 2px 0; }
 .privacy-note { color:var(--text-3); font-size:.74rem; text-align:center; margin-top:4px; }
 
+/* ── sources ─────────────────────────────────────────────────── */
+.rd-title { font-weight:800; font-size:1.1rem; color:var(--text); }
+.doc-name { font-weight:700; color:var(--text); margin-bottom:2px; }
+
 /* ── places ──────────────────────────────────────────────────── */
 .loc-row { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); }
 .loc-code { font-family:ui-monospace, monospace; font-size:.8rem; color:var(--text-3); min-width:92px; }

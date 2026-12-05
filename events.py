@@ -116,10 +116,10 @@ def _event_dialog(event_id):
     c1, c2 = st.columns(2)
     with c1:
         st.download_button("Add to calendar", db.ics(event), file_name=f"{event['title'][:40]}.ics".replace(" ", "_"),
-                           mime="text/calendar", key=f"dlg_ics_{event_id}", use_container_width=True)
+                           mime="text/calendar", key=f"dlg_ics_{event_id}", width="stretch")
     with c2:
         if event["registration_url"] and not past:
-            st.link_button("Register", event["registration_url"], type="primary", use_container_width=True)
+            st.link_button("Register", event["registration_url"], type="primary", width="stretch")
 
 
 def _render_hero(event, now):
@@ -259,12 +259,12 @@ def _confirm_delete(event_id):
         return
     st.write(f"**{event['title']}** will be removed permanently.")
     c1, c2 = st.columns(2)
-    if c1.button("Delete", type="primary", key=f"yes_del_{event_id}", use_container_width=True):
+    if c1.button("Delete", type="primary", key=f"yes_del_{event_id}", width="stretch"):
         db.delete_event(event_id)
         if not db.poster_in_use_elsewhere(event["poster"], event_id):
             delete_poster(event["poster"])
         st.rerun()
-    if c2.button("Cancel", key=f"no_del_{event_id}", use_container_width=True):
+    if c2.button("Cancel", key=f"no_del_{event_id}", width="stretch"):
         st.rerun()
 
 
@@ -369,7 +369,7 @@ def render_admin_events():
 
     top1, top2 = st.columns([4, 1])
     top1.subheader("🗂️ Events")
-    if top2.button("➕ New event", type="primary", use_container_width=True):
+    if top2.button("➕ New event", type="primary", width="stretch"):
         st.session_state.ev_edit = "new"
         st.rerun()
 
