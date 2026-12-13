@@ -15,15 +15,25 @@ from langchain_core.documents import Document
 
 from core import config, events_db as db
 
-# Unambiguous event wording.
+# Wording that means "event" on its own.
 _STRONG = re.compile(
-    r"\b(events?|activit(?:y|ies)|happening|what'?s on|what is on|going on|talks|seminars?|webinars?|"
-    r"career fairs?|job fairs?|futsal|hack ?night|showcase|cv clinic|campus life)\b", re.I)
-# Words that only mean "event" when the user also talks about time
-# ("Where is the Mechanical Workshop?" is a location question, not an event one).
-_WEAK = re.compile(r"\b(workshops?|fairs?|talk|competitions?|tournaments?|sports?|clubs?|societ(?:y|ies))\b", re.I)
-_TIME = re.compile(r"\b(today|tonight|tomorrow|this week|next week|this weekend|this month|next month|upcoming|"
-                   r"coming up|soon|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b", re.I)
+    r"\b(events?|what'?s on|what is on|career fairs?|job fairs?|seminars?|webinars?|hackathons?|hack ?night|"
+    r"showcase|cv clinic|open day|convocation ceremony)\b", re.I)
+# Generic words ("happening", "activities", "talks", "sports"...) that only mean
+# "event" together with event context: a time word, "on campus" or "upcoming".
+# Without that they are ordinary words: "What is happening to my result...",
+# "activities count for co-curriculum credits", "MPU credit for sports activities".
+_GENERIC = re.compile(
+    r"\b(happening|going on|activit(?:y|ies)|talks?|workshops?|fairs?|competitions?|tournaments?|"
+    r"sports?|futsal|clubs?|societ(?:y|ies)|campus life)\b", re.I)
+_CONTEXT = re.compile(
+    r"\b(today|tonight|tomorrow|this week|next week|this weekend|next weekend|this month|next month|"
+    r"upcoming|coming up|soon|on campus|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b", re.I)
+# Facility-hours and academic-rule wording: a generic word next to these is not an
+# event question ("Is the sports complex open on Saturday?").
+_NOT_EVENT = re.compile(
+    r"\b(open|opens|opening|close|closes|closing|closed|hours|credits?|count|counts|result|results|"
+    r"grade|grades|exam|exams|fee|fees)\b", re.I)
 
 _CATEGORY_WORDS = [
     ("Career", r"career|job|internship|cv|interview"),
@@ -39,8 +49,11 @@ _MAX_LISTED = 8
 
 
 def is_event_question(text):
+    """True for questions about campus events. See _STRONG/_GENERIC/_CONTEXT/_NOT_EVENT."""
     text = text or ""
-    return bool(_STRONG.search(text) or (_WEAK.search(text) and _TIME.search(text)))
+    if _STRONG.search(text):
+        return True
+    return bool(_GENERIC.search(text) and _CONTEXT.search(text) and not _NOT_EVENT.search(text))
 
 
 def _category(text):

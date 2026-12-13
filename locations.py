@@ -228,10 +228,14 @@ def resync_all():
 #  Chat helper (#8): find a location card in retrieved context
 # ──────────────────────────────────────────────────────────────
 def location_card_from_context(context_docs):
-    """Card data (name, building, floor, status, hours, contact, image) for the top location doc, or None."""
+    """Card data (name, building, floor, status, hours, contact, image) for the top location doc, or None.
+
+    Only docs the retriever marked show_card=True qualify: a card is for "where is /
+    how do I get to" questions, not for every question that happens to retrieve a
+    directory entry (see core/location_lookup.location_use)."""
     for doc in context_docs or []:
         md = getattr(doc, "metadata", {}) or {}
-        if md.get("type") == "location":
+        if md.get("type") == "location" and md.get("show_card"):
             return {
                 "name": md.get("name", ""),
                 "building": md.get("building", ""),

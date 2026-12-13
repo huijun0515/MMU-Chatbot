@@ -10,7 +10,7 @@ from langchain_core.messages import HumanMessage, AIMessage
 
 from core import config, voice
 from core.logging_setup import logger
-from core.rate_limit import try_acquire
+from core import rate_limit
 from core.vector_store import get_vector_db
 from core.rag_chain import build_chat_pipeline, answer_stream, trim_history
 from core.query_log import record_feedback
@@ -45,6 +45,14 @@ def _load_chat_pipeline():
 def _reset_chat():
     st.session_state.messages = []
     st.session_state.chat_history = []
+
+
+def _client_ip():
+    """The browser's IP when Streamlit knows it (None on localhost and in tests)."""
+    try:
+        return st.context.ip_address
+    except Exception:  # noqa: BLE001 - older runtimes / bare mode
+        return None
 
 
 def _regenerate(last_answer):
@@ -131,9 +139,9 @@ def _voice_panel():
                    "(if recording does nothing, click the lock icon in the address bar and allow the microphone).")
         audio = st.audio_input("Record your question", key=f"voice_audio_{n}")
         if audio is not None and st.button("Transcribe", key=f"voice_tx_{n}", icon=":material/edit_note:"):
-            allowed, wait = try_acquire(st.session_state)
-            if not allowed:
-                st.warning(f"Too many requests — please wait {wait}s and try again.")
+            decision = rate_limit.acquire(st.session_state, _client_ip(), kind="voice")
+            if not decision.allowed:
+                st.warning(rate_limit.message(decision))
             else:
                 try:
                     with st.spinner("Listening…"):
@@ -220,9 +228,9 @@ def render_assistant_page():
         st.warning(f"Please keep your question under {config.CHAT_MAX_CHARS} characters.")
         prompt = None
     if prompt:
-        allowed, wait = try_acquire(st.session_state)
-        if not allowed:
-            st.warning(f"You're sending messages very quickly — please wait {wait}s and try again.")
+        decision = rate_limit.acquire(st.session_state, _client_ip(), kind="chat")
+        if not decision.allowed:
+            st.warning(rate_limit.message(decision))
             prompt = None
 
     if prompt:

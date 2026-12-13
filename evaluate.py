@@ -165,7 +165,8 @@ def llm_pass(goldset, vector_db):
         entry = {"grounded": r["grounded"], "sources": r["sources"], "answer": r["answer"]}
         if item["kind"] == "answerable":
             kws = [k.lower() for k in item.get("expected_keywords", [])]
-            entry["relevant"] = any(k in answer for k in kws) if kws else None
+            plain = re.sub(r"[*_`]", "", answer)  # "**BEST** grade" must match "best grade"
+            entry["relevant"] = any(k in plain for k in kws) if kws else None
         else:
             entry["correct_no_answer"] = (not r["grounded"]) and r["sources"] == []
         results[item["id"]] = entry

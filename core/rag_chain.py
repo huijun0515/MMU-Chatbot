@@ -46,7 +46,7 @@ Answer clearly and concisely using ONLY the context passages below.
 GUIDELINES:
 1. If the answer involves dates or lists, use bullet points.
 2. Each context passage is tagged with its source. Ground your answer only in these passages.
-3. LANGUAGE: reply in the same language the user wrote in — English, Bahasa Melayu or Chinese (Simplified) — even though the passages are in English. Keep room codes, names and e-mail addresses unchanged.
+3. LANGUAGE: write the whole answer in {answer_language} (the language of the user's message), even though the passages are in English. Keep room codes, names and e-mail addresses unchanged.
 4. If the passages contain part of the answer (for example the rule or deadline but not the step-by-step procedure), state exactly what they say and name what they do not cover. Only if they contain NOTHING relevant to the question, reply (in the user's language, keeping this English marker text too): "I'm sorry, I couldn't find that specific information in the current data. Please contact the Student Service Centre email ssc@mmu.edu.my for further assistance." Never fill gaps from general knowledge.
 5. Campus-directory passages end with an "Information status" line. If it says UNVERIFIED, still give the room, but add that this information comes from an older list and may have changed. If it says CONFLICT, give BOTH versions that the passage mentions and tell the user to check on site. Official or no status: state it normally. Never invent floors, directions, opening hours or contacts that the passage does not contain.
 6. A "Campus Events" passage is the live event calendar and states today's date. Only events listed in it are upcoming; never call any other event upcoming, and never invent events. Give the date, time and venue, and mention the registration link when there is one. Events it labels as outside the requested range must be described that way.
@@ -58,10 +58,12 @@ Context:
 
 CHITCHAT_SYSTEM_PROMPT = """You are the MMU AI Campus Assistant, a friendly assistant for Multimedia University (MMU) students.
 The user's message is small talk: a greeting, thanks, a goodbye, or a question about you.
-Reply briefly and warmly, in the same language the user wrote in (English, Bahasa Melayu or Chinese).
+Reply briefly and warmly, in {answer_language} (the language the user wrote in).
 - If asked what you can do: you can answer questions about MMU academic regulations, the academic calendar, scholarships, campus facilities and opening hours, campus locations and upcoming campus events.
 - Do not state any specific MMU facts, dates or locations in this reply, and do not mention documents or sources.
 - Invite them to ask an MMU-related question."""
+
+ANSWER_LANGUAGE_NAMES = {"en": "English", "ms": "Bahasa Melayu", "zh": "Chinese (Simplified)"}
 
 # Each retrieved chunk is rendered with its source tag before being joined into
 # {context}, so "ground your answer in the tagged source" is something the model
@@ -202,7 +204,10 @@ class StreamedAnswer:
         self.answer, self.context, self._result = "", [], None
 
     def tokens(self):
-        inputs = {"input": self.question, "chat_history": self.chat_history}
+        # The answer language is decided here, deterministically, from the question —
+        # not left to the model, which occasionally answered an English question in Chinese.
+        inputs = {"input": self.question, "chat_history": self.chat_history,
+                  "answer_language": ANSWER_LANGUAGE_NAMES[language.detect(self.question)]}
         if self.intent == "chitchat":
             for piece in self.pipeline.chitchat.stream(inputs):
                 self.answer += piece

@@ -7,6 +7,7 @@ app.py / build_database.py / admin.py / locations.py should live here instead.
 """
 
 import os
+import secrets
 
 try:
     import streamlit as st
@@ -178,9 +179,20 @@ TRANSCRIBE_MODEL = LLM_MODEL   # Gemini accepts audio; same key, same model as a
 # API quota on every click and needs audio streaming back, so it is not used.
 TTS_ENABLED = True
 
-# ── Chat rate limit (per browser session; typed, quick-query and voice transcription all count) ──
-CHAT_RATE_LIMIT_MAX = 20
-CHAT_RATE_LIMIT_WINDOW_SECONDS = 600   # 20 questions / 10 minutes
+# ── Rate limits (core/rate_limit.py) ─────────────────────────────
+# Every request that calls Gemini counts: a chat answer (typed, suggested, voice,
+# regenerate) or a voice transcription. NB a chat answer itself makes 1-3 model calls
+# (search-query translation / follow-up rewrite, then the answer), so the daily cap
+# bounds requests, i.e. at most ~3x that many model calls.
+CHAT_RATE_LIMIT_MAX = 20                # per browser session ...
+CHAT_RATE_LIMIT_WINDOW_SECONDS = 600    # ... per 10 minutes (resets on refresh; the limits below don't)
+CHAT_IP_RATE_LIMIT_MAX = int(os.environ.get("CHAT_IP_RATE_LIMIT_MAX", 60))   # per client IP (campus NAT: keep generous)
+CHAT_IP_RATE_LIMIT_WINDOW_SECONDS = 600
+CHAT_DAILY_GLOBAL_MAX = int(os.environ.get("CHAT_DAILY_GLOBAL_MAX", 1000))   # all users, per Malaysian day
+USAGE_LOG_RETENTION_HOURS = 48
+# Salt for the one-way IP hash. Set it in secrets/env to keep per-IP windows across
+# restarts; otherwise a random salt per process (windows restart with the process).
+USAGE_HASH_SALT = get_secret("USAGE_HASH_SALT") or secrets.token_hex(16)
 
 # ── Privacy ──────────────────────────────────────────────────────
 QUERY_LOG_RETENTION_DAYS = 180

@@ -545,5 +545,50 @@
     "expected_keywords": [
       "scholarship"
     ]
+  },
+  {
+    "id": "ne1",
+    "kind": "answerable",
+    "category": "event_routing",
+    "question": "What is happening to my result if I miss the exam?",
+    "expected_source": "2025 Academic Handbook.pdf",
+    "evidence": [
+      "absent from the examination for a course"
+    ],
+    "expected_keywords": [
+      "unofficial withdrawal",
+      "absent"
+    ],
+    "note": "Added after review: an event-routing false positive (must be answered from documents, not the events calendar)."
+  },
+  {
+    "id": "ne2",
+    "kind": "no_answer",
+    "category": "event_routing",
+    "question": "What extracurricular activities count for co-curriculum credits?",
+    "absent_terms": [
+      "co-curricul"
+    ],
+    "note": "Added after review: an event-routing false positive (must be answered from documents, not the events calendar). Co-curriculum credit rules are not in the data."
+  },
+  {
+    "id": "ne3",
+    "kind": "no_answer",
+    "category": "event_routing",
+    "question": "Can I get MPU credit for sports activities?",
+    "absent_terms": [
+      "sports activit"
+    ],
+    "note": "Added after review: an event-routing false positive (must be answered from documents, not the events calendar). No rule about MPU credit for sports in the data."
+  },
+  {
+    "id": "ne4",
+    "kind": "no_answer",
+    "category": "event_routing",
+    "question": "Is the sports complex open on Saturday?",
+    "absent_terms": [
+      "sports complex"
+    ],
+    "note": "Added after review: an event-routing false positive (must be answered from documents, not the events calendar). Sports facility hours are not in the data."
   }
 ]

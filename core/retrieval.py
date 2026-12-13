@@ -13,7 +13,10 @@ Retrieval: query (str) -> list[Document].
                point of BM25, whose whole value is rescuing chunks the embedding
                model scores poorly; and raw BM25 scores are unnormalised, so
                they can't be thresholded — term coverage can.
-  3. An exact location match (core/location_lookup.py) is pinned to the front.
+  3. An exact location match (core/location_lookup.py) is pinned to the front only
+     for location questions (or hours/contact questions, as context); directory
+     chunks are flagged show_card only for location questions.
+  4. Event questions get the live calendar passage first, then the documents.
 """
 
 import re
@@ -24,7 +27,7 @@ from rank_bm25 import BM25Okapi
 
 from core import config
 from core.event_context import events_document
-from core.location_lookup import find_matching_location
+from core.location_lookup import find_matching_location, has_location_intent, location_use
 
 # similarity_search_with_relevance_scores warns (and prints every retrieved
 # document) whenever a score is negative, which is normal for off-topic text
@@ -180,18 +183,23 @@ class Retriever:
         return docs
 
     def retrieve(self, query):
-        events = events_document(query)
-        if events is not None:  # event questions are answered from the live calendar only
-            events.metadata["source_label"] = "Campus Events"
-            return [events]
-
         docs = self._hybrid(query) if config.RETRIEVAL_MODE == "hybrid" else self._vector(query)
 
+        # A named place is pinned to the front only when the question is about
+        # finding it (or about its hours/contact). "Who is the FIST dean?" names
+        # FIST but is not a location question, so it gets ordinary retrieval.
         match = find_matching_location(query, self.list_locations_fn())
-        if match:
+        use = location_use(query, match)
+        if use in ("card", "context"):
             loc_doc = _location_record_to_document(match)
             loc_doc.metadata["relevance_score"] = 1.0
             docs = _cap_locations([loc_doc] + [d for d in docs if d.metadata.get("loc_id") != match.get("id")])
+        # The chat shows a location card only for a "where is / how do I get to"
+        # question; any directory chunk retrieved for other questions is context only.
+        show_card = use == "card" or (use is None and has_location_intent(query))
+        for d in docs:
+            if d.metadata.get("type") == "location":
+                d.metadata["show_card"] = show_card
 
         # PDF chunks carry an int page; everything else has none. Build the
         # label shown to the model: "file, page N" or just the source name.
@@ -202,4 +210,11 @@ class Retriever:
                 f"{d.metadata.get('source_file', 'Unknown')}, page {d.metadata['page']}"
                 if isinstance(page, int) else d.metadata.get("source_file", "Unknown")
             )
+
+        # Event questions get the live calendar FIRST, but never instead of the
+        # documents: if the detector misfires, the answer is still grounded in them.
+        events = events_document(query)
+        if events is not None:
+            events.metadata["source_label"] = "Campus Events"
+            docs = [events] + docs
         return docs[: config.RETRIEVER_K]

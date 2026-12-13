@@ -34,6 +34,12 @@ of this final-year project.
 Query logs are kept for {config.QUERY_LOG_RETENTION_DAYS} days and then deleted automatically.
 Events and campus locations are reference data and are kept while the service runs.
 
+**Abuse protection**
+
+To keep the service available and its cost bounded, each request is counted with its time and
+a one-way hash of your IP address (the address itself is not stored). These counts are used only
+for rate limits and are deleted after {config.USAGE_LOG_RETENTION_HOURS} hours.
+
 **Third parties**
 
 Answers and transcriptions are generated with Google Gemini; the text of your question

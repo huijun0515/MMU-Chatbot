@@ -15,7 +15,7 @@ import streamlit as st
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-from core import admin_auth, config, insights
+from core import admin_auth, config, insights, rate_limit
 from core.logging_setup import logger
 from core.vector_store import get_vector_db, embed_with_retry
 from events import render_admin_events
@@ -233,7 +233,28 @@ def _render_kb_admin():
 # ──────────────────────────────────────────────────────────────
 #  Insights
 # ──────────────────────────────────────────────────────────────
+def _render_usage_today():
+    """Today's Gemini requests against the global daily cap (core/rate_limit.py)."""
+    use = rate_limit.usage_today()
+    share = use["total"] / use["limit"] if use["limit"] else 0
+    with st.container(border=True):
+        top, right = st.columns([3, 1], vertical_alignment="center")
+        top.markdown(f"**Assistant usage today** · {use['total']} of {use['limit']} requests "
+                     f"({use['chat']} chat, {use['voice']} voice transcription)")
+        right.caption("Resets at midnight (MYT)")
+        st.progress(min(share, 1.0))
+        if share >= 1:
+            st.error("The daily cap is reached: students now see a 'try again tomorrow' message. "
+                     "Raise CHAT_DAILY_GLOBAL_MAX to allow more.")
+        elif share >= 0.8:
+            st.warning("Over 80% of today's cap is used.")
+        st.caption(f"Per-session limit: {config.CHAT_RATE_LIMIT_MAX} per {config.CHAT_RATE_LIMIT_WINDOW_SECONDS // 60} min · "
+                   f"per-IP limit: {config.CHAT_IP_RATE_LIMIT_MAX} per {config.CHAT_IP_RATE_LIMIT_WINDOW_SECONDS // 60} min. "
+                   "Each chat request makes 1–3 model calls.")
+
+
 def _render_insights():
+    _render_usage_today()
     df = insights.load_frame()
     if df.empty:
         st.info("No questions have been logged yet. Insights appear once students use the assistant.")

@@ -87,6 +87,41 @@ allowed = [rate_limit.try_acquire(store, now=100.0 + i)[0] for i in range(config
 check(f"{config.CHAT_RATE_LIMIT_MAX} questions allowed, the rest refused", allowed.count(True) == config.CHAT_RATE_LIMIT_MAX and allowed[-1] is False)
 check("allowed again after the window", rate_limit.try_acquire(store, now=100.0 + config.CHAT_RATE_LIMIT_WINDOW_SECONDS + 30)[0])
 
+# shared limits (SQLite): a page refresh = a brand-new session dict, which must NOT reset them
+saved = (config.CHAT_DAILY_GLOBAL_MAX, config.CHAT_IP_RATE_LIMIT_MAX, config.CHAT_RATE_LIMIT_MAX)
+config.CHAT_RATE_LIMIT_MAX, config.CHAT_IP_RATE_LIMIT_MAX, config.CHAT_DAILY_GLOBAL_MAX = 100, 3, 1000
+T0 = 1_800_000_000.0  # a fixed instant, so the "day" is stable
+ip_results = [rate_limit.acquire({}, ip="203.0.113.7", now=T0 + i).allowed for i in range(5)]  # new session each time
+check("per-IP limit survives page refreshes (3 allowed from one IP, then refused)", ip_results == [True, True, True, False, False], ip_results)
+d = rate_limit.acquire({}, ip="203.0.113.7", now=T0 + 5)
+check("per-IP refusal says why and how long to wait", d.reason == "ip" and 0 < d.wait <= config.CHAT_IP_RATE_LIMIT_WINDOW_SECONDS and "network" in rate_limit.message(d))
+check("another IP is not affected", rate_limit.acquire({}, ip="198.51.100.9", now=T0 + 6).allowed)
+check("same IP allowed again after its window", rate_limit.acquire({}, ip="203.0.113.7", now=T0 + config.CHAT_IP_RATE_LIMIT_WINDOW_SECONDS + 10).allowed)
+conn = db.connect()
+raw_ip_stored = conn.execute("SELECT COUNT(*) FROM usage_log WHERE ip_hash LIKE '%203.0.113%'").fetchone()[0]
+conn.close()
+check("the raw IP is never stored (salted hash only)", raw_ip_stored == 0)
+
+config.CHAT_IP_RATE_LIMIT_MAX = 1000
+used = rate_limit.usage_today(now=T0 + 700)["total"]
+config.CHAT_DAILY_GLOBAL_MAX = used + 2
+daily = [rate_limit.acquire({}, ip=None, now=T0 + 700 + i) for i in range(4)]  # no IP (localhost): still capped
+check("global daily cap applies across sessions and without an IP", [x.allowed for x in daily] == [True, True, False, False], [x.allowed for x in daily])
+check("daily refusal waits until midnight and says 'tomorrow'", daily[-1].reason == "daily" and daily[-1].wait > 0 and "tomorrow" in rate_limit.message(daily[-1]))
+check("usage_today counts today's requests by kind", rate_limit.usage_today(now=T0 + 800)["total"] == config.CHAT_DAILY_GLOBAL_MAX)
+check("next day starts from zero", rate_limit.acquire({}, now=T0 + 86400 * 1.5).allowed)
+later = T0 + 86400 * 3  # 72 h after the first rows, beyond the 48 h retention
+rate_limit.acquire({}, now=later)
+conn = db.connect()
+oldest = conn.execute("SELECT MIN(ts) FROM usage_log").fetchone()[0]
+conn.close()
+check("usage rows older than the retention are purged", oldest >= later - config.USAGE_LOG_RETENTION_HOURS * 3600, oldest)
+sess = {}
+config.CHAT_RATE_LIMIT_MAX = 2
+s_res = [rate_limit.acquire(sess, now=T0 + 86400 * 2 + i).reason for i in range(3)]
+check("per-session limit still applies first", s_res == ["", "", "session"], s_res)
+config.CHAT_DAILY_GLOBAL_MAX, config.CHAT_IP_RATE_LIMIT_MAX, config.CHAT_RATE_LIMIT_MAX = saved
+
 # ── JSON -> SQLite migration (isolated process, isolated paths) ──────────
 mig = os.path.join(TMP, "mig")
 os.makedirs(os.path.join(mig, "loc"))
@@ -128,6 +163,8 @@ at.run()
 check("admin: idle session is logged out with a notice", not at.session_state["admin_authed"] if "admin_authed" in at.session_state else True)
 at = page("admin"); at.session_state["admin_authed"] = True; at.session_state["admin_last_seen"] = time.time(); at.run()
 check("admin logged in: Insights/KB/Locations/Events tabs", {"Insights", "Knowledge base", "Locations", "Events"} <= {t.label for t in at.tabs} and not at.exception, str(at.exception))
+check("admin Insights shows today's usage against the daily cap",
+      any("Assistant usage today" in m.value and f"of {config.CHAT_DAILY_GLOBAL_MAX} requests" in m.value for m in at.markdown))
 check("admin: logout button present", any("Log out" in b.label for b in at.button))
 
 # ── Sources deep link ────────────────────────────────────────────────────

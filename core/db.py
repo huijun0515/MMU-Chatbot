@@ -68,6 +68,15 @@ CREATE TABLE IF NOT EXISTS query_log (
     feedback TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_query_log_ts ON query_log (ts);
+
+-- One row per request that calls Gemini (core/rate_limit.py). The IP is stored only
+-- as a salted hash and rows are purged after USAGE_LOG_RETENTION_HOURS.
+CREATE TABLE IF NOT EXISTS usage_log (
+    ts REAL NOT NULL,
+    ip_hash TEXT NOT NULL DEFAULT '',
+    kind TEXT NOT NULL DEFAULT 'chat'
+);
+CREATE INDEX IF NOT EXISTS idx_usage_log_ts ON usage_log (ts);
 """
 
 LOCATION_COLUMNS = ["id", "code", "name", "aliases", "category", "building", "floor", "description", "directions",

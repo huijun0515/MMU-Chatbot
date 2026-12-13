@@ -44,6 +44,11 @@ evaluate.py, eval/         gold sets, results, and the test scripts below
 
 ## Setup
 
+Supported Python: **3.11, 3.12 and 3.13** (3.11 is the development version, see
+`.python-version`; 3.10 is not supported because pandas 3 needs 3.11+). numpy is
+pinned per version in `requirements.txt` (1.26.4 below 3.13, 2.2.6 on 3.13, where
+langchain-chroma requires numpy ≥ 2.1).
+
 ```bash
 python -m venv fyp_env
 # Windows: fyp_env\Scripts\activate      macOS/Linux: source fyp_env/bin/activate
@@ -70,6 +75,9 @@ ADMIN_PASSWORD = "a-long-random-password"
 | `LOCATION_IMAGES_DIR`, `EVENT_POSTERS_DIR` | `<root>/locations`, `<root>/announcements` | uploaded images |
 | `EMBEDDING_BACKEND` | `local` | `local` or `gemini` |
 | `GEMINI_API_KEY`, `ADMIN_PASSWORD` | — | also accepted as environment variables |
+| `CHAT_DAILY_GLOBAL_MAX` | `1000` | assistant requests per Malaysian day, all users together |
+| `CHAT_IP_RATE_LIMIT_MAX` | `60` | requests per client IP per 10 minutes |
+| `USAGE_HASH_SALT` | random per process | salt for the hashed IP in the usage table; set it to keep per-IP windows across restarts |
 
 ## Data and storage
 
@@ -87,8 +95,17 @@ Rebuild the vector index after changing the embedding model:
 ## How answers are produced
 
 * **Intent gate** — greetings/thanks skip retrieval and show no sources.
-* **Hybrid retrieval** — vector + BM25 merged round-robin, a relevance gate, exact
-  room-code/alias lookup, and the live events calendar for event questions.
+* **Hybrid retrieval** — vector + BM25 merged round-robin and a relevance gate.
+* **Event questions** — the live calendar passage is put *first*, followed by the
+  normal document results (never instead of them, so a misrouted question is still
+  grounded). Generic words such as "happening", "activities", "talks" or "sports"
+  only count as an event question together with a time word, "on campus" or
+  "upcoming", and not next to opening-hours / credit / exam wording.
+* **Places** — an exact room-code/name/alias match is pinned and shown as a location
+  card only for location questions ("where is", "how do I get to", "which floor",
+  "di mana", "在哪", "怎么去", "几楼") or when the question is just the code/name.
+  Opening-hours/contact questions use the record as context without a card; a
+  question that merely mentions a place ("Who is the FIST dean?") is not pinned.
   Non-English questions are translated into an English *search query*; the answer
   is written in the user's language. A small query-expansion table bridges
   student/document wording (`subject`→`course`, `July`→`Jul`, `withdraw`→`withdrawal`).
@@ -108,12 +125,14 @@ python evaluate.py --events --with-llm              # live-calendar questions on
 python eval/smoke_pages.py                          # every page renders, logged out/in
 python eval/check_product.py [--llm]                # auth, privacy, rate limit, migration, insights, pages
 python eval/check_events.py                         # events feature
+python eval/check_routing.py                        # event detection, location pin/card, retriever routing
 ```
 
 *Evidence-hit* means a retrieved chunk of the expected file contains the evidence
 text (file-level hits overstate quality). `eval/goldset.json` is the tuning set
-(35 answerable incl. 6 Malay/Chinese and the 4 welcome-page suggestions, + 5
-no-answer); `eval/goldset_heldout.json` (11 + 3) was never tuned on. Results are
+(36 answerable incl. 6 Malay/Chinese and the 4 welcome-page suggestions, + 8
+no-answer; `ne1`–`ne4` are the event-routing false positives found in review);
+`eval/goldset_heldout.json` (11 + 3) was never tuned on. Results are
 saved in `eval/results/`.
 
 ## Privacy
@@ -127,11 +146,19 @@ Gemini for transcription and not kept.
 ## Security and cost controls
 
 * Admin: constant-time password check, 5-minute lockout after 5 failures per
-  client, 30-minute idle logout, logout button, confirm dialogs before deletes,
+  client (in memory), 30-minute idle logout, logout button, confirm dialogs before deletes,
   uploads validated (PDF magic bytes and size; images re-encoded with Pillow),
   admin-entered text HTML-escaped.
-* Per-session chat limit: 20 questions / 10 minutes (`CHAT_RATE_LIMIT_*`); typed,
-  suggested and voice-transcription requests all count. Input is capped at 500 characters.
+* Rate limits on every request that calls Gemini (typed, suggested, voice,
+  regenerate, voice transcription), in `core/rate_limit.py`:
+  - per browser session: 20 / 10 minutes (resets when the page is refreshed);
+  - per client IP: 60 / 10 minutes, stored in SQLite so a refresh does not reset it
+    (only when Streamlit knows the IP; kept generous because campus users share NAT);
+  - global: `CHAT_DAILY_GLOBAL_MAX` (1000) requests per day, stored in SQLite. A chat
+    request makes 1–3 model calls, so this bounds model calls at about 3×.
+  Today's usage is shown on **Admin → Insights**. The IP is stored only as a salted
+  hash and usage rows are deleted after 48 hours.
+* Input is capped at 500 characters.
 * The microphone only works on **HTTPS or localhost**.
 
 ## Deployment
@@ -146,8 +173,9 @@ Gemini for transcription and not kept.
   `.streamlit/secrets.toml`, run `python build_database.py` once, then
   `streamlit run app.py --server.port 8501` behind HTTPS (needed for the microphone).
   Back up `app.db` and `data/`.
-* Single-process note: the rate limit and admin lockout are per process/session
-  (in memory); a multi-instance deployment would need a shared store.
+* Multi-instance note: the per-IP and daily limits live in the SQLite file, so they
+  hold across restarts and for every instance that shares that file; the per-session
+  limit and the admin lockout are in memory per process.
 
 ## Future work
 
