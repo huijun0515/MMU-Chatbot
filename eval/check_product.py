@@ -223,6 +223,46 @@ at.session_state["messages"] = [{"role": "user", "content": "hi"}, {"role": "ass
 at.session_state["chat_history"] = []
 at.run()
 check("Assistant: Regenerate is offered on the last answer only", len([b for b in at.button if b.label == "Regenerate"]) == 1 and not at.exception, str(at.exception))
+check("Assistant: floating New chat button once a chat has started", len([b for b in at.button if b.label == "New chat"]) == 1)
+
+# ── demo login gate (runs app.py itself; the page harness bypasses the gate) ─
+from ui.login import _valid_user_id  # noqa: E402
+
+check("Login: 11 letters+digits accepted", _valid_user_id("MMU12345ABC"))
+for bad in ["short1", "MMU12345AB", "MMU12345ABCD", "ABCDEFGHIJK", "12345678901", "MMU-2345ABC"]:
+    check(f"Login: user ID {bad!r} rejected", not _valid_user_id(bad))
+
+
+def gate():
+    a = AppTest.from_file("app.py", default_timeout=180)
+    a.run()
+    return a
+
+
+def sign_in(a, uid, pw):
+    a.text_input[0].set_value(uid)
+    a.text_input[1].set_value(pw)
+    next(b for b in a.button if b.label == "Sign In").click().run()
+
+
+g = gate()
+gt = text(g)
+check("Login: the sign-in screen is shown before the app", "Sign In" in [b.label for b in g.button]
+      and "Campus Assistant" in gt and "Academic answers" not in gt and not g.exception, str(g.exception))
+check("Login: page says it is an unofficial demo, not CLiC", "not connected to any real MMU system" in gt and "CLiC" not in gt)
+check("Login: no 'Sign in with Microsoft' button", not any("microsoft" in b.label.lower() for b in g.button))
+sign_in(g, "short1", "secret123")
+check("Login: a bad user ID shows an error and stays on the gate",
+      any("exactly 11 characters" in e.value for e in g.error) and "demo_authed" not in g.session_state)
+g = gate()
+sign_in(g, "MMU12345ABC", "12345")
+check("Login: a 5-character password is rejected", any("at least 6" in e.value for e in g.error) and "demo_authed" not in g.session_state)
+g = gate()
+sign_in(g, "MMU12345ABC", "secret1")
+check("Login: valid ID + password opens the app", "Academic answers" in text(g) and not g.exception, str(g.exception))
+check("Login: sidebar offers Sign out", any(b.label == "Sign out" for b in g.button))
+next(b for b in g.button if b.label == "Sign out").click().run()
+check("Login: Sign out returns to the sign-in screen", "Sign In" in [b.label for b in g.button] and "Academic answers" not in text(g))
 
 if "--llm" in sys.argv:
     at = page("assistant"); at.run()

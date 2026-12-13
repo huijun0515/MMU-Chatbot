@@ -21,9 +21,12 @@ st.set_page_config(page_title="MMU Campus Assistant", page_icon="🎓", layout="
 from app_pages import build_pages  # noqa: E402
 from ui import nav  # noqa: E402
 from ui.styles import inject_css  # noqa: E402
+from ui.login import require_login, logout  # noqa: E402
+
+inject_css()
+require_login()  # demo login gate — shows the sign-in screen and stops until signed in
 
 st.logo("mmu_logo.png", size="large")
-inject_css()
 
 pages = build_pages()
 nav.register(pages)
@@ -34,6 +37,9 @@ if "admin" in st.query_params:  # backward-compatible entry point
     st.switch_page(pages["admin"])
 
 with st.sidebar:
+    if st.button("Sign out", icon=":material/logout:", width="stretch"):
+        logout()
+        st.rerun()
     st.caption("FYP prototype · Goh Hui Jun · Multimedia University")
 
 current.run()
