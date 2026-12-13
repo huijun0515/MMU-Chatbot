@@ -313,6 +313,9 @@ def _event_form(event):
     start, end = db.parse(base["start_at"]), db.parse(base["end_at"])
     options = _location_options()
     ids = list(options)
+    if not new:
+        for w in db.description_warnings(base):
+            st.warning(w, icon="⚠️")
 
     with st.form(f"event_form_{'new' if new else base['id']}"):
         title = st.text_input("Title *", value=base["title"])
@@ -379,6 +382,7 @@ def _event_form(event):
             delete_poster(base["poster"])
     st.session_state.ev_edit = None
     st.session_state.ev_flash = f"Saved “{title.strip()}” ({status})."
+    st.session_state.ev_flash_warnings = db.description_warnings(fields)
     st.rerun()
 
 
@@ -387,6 +391,8 @@ def render_admin_events():
     st.session_state.setdefault("ev_edit", None)
     if st.session_state.get("ev_flash"):
         st.success(st.session_state.pop("ev_flash"))
+    for w in st.session_state.pop("ev_flash_warnings", None) or []:
+        st.warning(w, icon="⚠️")
 
     if st.session_state.ev_edit is not None:
         event = None if st.session_state.ev_edit == "new" else db.get_event(st.session_state.ev_edit)

@@ -56,7 +56,7 @@ def try_acquire(store, now=None):
 
 # ── 2 + 3. shared limits in SQLite ───────────────────────────────────────
 def _ip_key(ip):
-    if not ip:
+    if not isinstance(ip, str) or not ip:
         return ""
     return hashlib.sha256((config.USAGE_HASH_SALT + ip).encode("utf-8")).hexdigest()[:16]
 

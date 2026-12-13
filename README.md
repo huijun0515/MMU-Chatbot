@@ -100,7 +100,15 @@ Rebuild the vector index after changing the embedding model:
   normal document results (never instead of them, so a misrouted question is still
   grounded). Generic words such as "happening", "activities", "talks" or "sports"
   only count as an event question together with a time word, "on campus" or
-  "upcoming", and not next to opening-hours / credit / exam wording.
+  "upcoming", and not next to opening-hours / credit / exam wording. Routing looks
+  at the user's raw message *and* its history-aware rewrite, matches upcoming event
+  titles ("What time is the Faculty Level Election Day?"), and keeps the calendar
+  for follow-ups to an events answer ("does this event have a time?", "venue?").
+* **Follow-ups and dates** — the rewrite and answer prompts are given today's date
+  (Malaysia time), so "open tmr?" after a library question becomes "Is the Siti
+  Hasmah Digital Library open on Monday, 14 December 2026?". When hours depend on
+  trimester / break / exam week and the passages don't say which applies, the
+  answer lists that weekday's hours for each period.
 * **Places** — an exact room-code/name/alias match is pinned and shown as a location
   card only for location questions ("where is", "how do I get to", "which floor",
   "di mana", "在哪", "怎么去", "几楼") or when the question is just the code/name.
@@ -126,6 +134,7 @@ python eval/smoke_pages.py                          # every page renders, logged
 python eval/check_product.py [--llm]                # auth, privacy, rate limit, migration, insights, pages
 python eval/check_events.py                         # events feature
 python eval/check_routing.py                        # event detection, location pin/card, retriever routing
+python eval/check_followups.py                      # follow-ups + dates (fake LLM, no API key)
 ```
 
 *Evidence-hit* means a retrieved chunk of the expected file contains the evidence

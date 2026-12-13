@@ -101,6 +101,9 @@ conn = db.connect()
 raw_ip_stored = conn.execute("SELECT COUNT(*) FROM usage_log WHERE ip_hash LIKE '%203.0.113%'").fetchone()[0]
 conn.close()
 check("the raw IP is never stored (salted hash only)", raw_ip_stored == 0)
+from unittest.mock import MagicMock  # noqa: E402
+check("a non-string IP (test runtimes return a mock) is treated as unknown, not a crash",
+      rate_limit.acquire({}, ip=MagicMock(), now=T0 + 20).allowed)
 
 config.CHAT_IP_RATE_LIMIT_MAX = 1000
 used = rate_limit.usage_today(now=T0 + 700)["total"]
@@ -225,8 +228,12 @@ if "--llm" in sys.argv:
     at = page("assistant"); at.run()
     at.session_state["quick_query"] = "Where is MNCR1001?"
     at.run()
-    users = [m for m in at.chat_message if m.name == "user"]
-    check("Assistant: answer produced; welcome/chips disappear after the first message", len(users) == 1 and "Welcome" not in text(at), text(at)[:200])
+    # AppTest records both the live render and the st.rerun() redraw of the same turn,
+    # so count distinct messages (a real browser shows one of each: checked with Playwright).
+    users = {m.markdown[0].value for m in at.chat_message if m.name == "user" and m.markdown}
+    answers = {m.markdown[0].value for m in at.chat_message if m.name == "assistant" and m.markdown}
+    check("Assistant: answer produced; welcome/chips disappear after the first message",
+          len(users) == 1 and len(answers) == 1 and "Academic answers" not in text(at), f"{users} {len(answers)}")
     check("Assistant: feedback widget and citations rendered", len(at.get("feedback")) >= 1 and any("Campus Directory" in b.label for b in at.button), str([b.label for b in at.button]))
     time.sleep(7)
     at.session_state["quick_query"] = "Pukul berapa perpustakaan dibuka pada hari bekerja semasa trimester?"

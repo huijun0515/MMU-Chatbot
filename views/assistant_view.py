@@ -6,13 +6,13 @@ module is Streamlit UI only.
 import html
 
 import streamlit as st
-from langchain_core.messages import HumanMessage, AIMessage
+from langchain_core.messages import HumanMessage
 
 from core import config, voice
 from core.logging_setup import logger
 from core import rate_limit
 from core.vector_store import get_vector_db
-from core.rag_chain import build_chat_pipeline, answer_stream, trim_history
+from core.rag_chain import build_chat_pipeline, answer_stream, memory_message, trim_history
 from core.query_log import record_feedback
 from locations import list_locations, location_card_from_context, status_badge_html
 from ui import nav
@@ -50,9 +50,10 @@ def _reset_chat():
 def _client_ip():
     """The browser's IP when Streamlit knows it (None on localhost and in tests)."""
     try:
-        return st.context.ip_address
+        ip = st.context.ip_address
     except Exception:  # noqa: BLE001 - older runtimes / bare mode
         return None
+    return ip if isinstance(ip, str) and ip else None  # test runtimes return a mock object
 
 
 def _regenerate(last_answer):
@@ -255,7 +256,7 @@ def render_assistant_page():
                 _render_assistant_extras(message, message["log_id"] or "live")
                 # Memory covers chit-chat too, so "thanks" after an answer stays in context.
                 st.session_state.chat_history.append(HumanMessage(content=prompt))
-                st.session_state.chat_history.append(AIMessage(content=answer))
+                st.session_state.chat_history.append(memory_message(answer, result))
                 st.session_state.chat_history = trim_history(st.session_state.chat_history)
                 st.session_state.messages.append(message)
                 st.rerun()  # redraw via the message loop so the widgets get stable keys

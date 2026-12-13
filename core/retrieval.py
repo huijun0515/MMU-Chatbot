@@ -17,6 +17,8 @@ Retrieval: query (str) -> list[Document].
      for location questions (or hours/contact questions, as context); directory
      chunks are flagged show_card only for location questions.
   4. Event questions get the live calendar passage first, then the documents.
+     Routing looks at the raw message, the rewritten query, event titles and
+     whether the previous answer used the calendar (core/event_context.py).
 """
 
 import re
@@ -182,8 +184,14 @@ class Retriever:
             d.metadata["relevance_score"] = None if s is None else round(s, 3)
         return docs
 
-    def retrieve(self, query):
-        docs = self._hybrid(query) if config.RETRIEVAL_MODE == "hybrid" else self._vector(query)
+    def retrieve(self, query, raw=None, history=None):
+        """
+        query    the search query (English; rewritten to stand alone after history)
+        raw      the user's own message, for event routing only: a follow-up such as
+                 "does this event have a time?" says "event" but its rewrite may not
+        history  the chat history, for "the previous answer used the calendar"
+        """
+        docs =self._hybrid(query) if config.RETRIEVAL_MODE == "hybrid" else self._vector(query)
 
         # A named place is pinned to the front only when the question is about
         # finding it (or about its hours/contact). "Who is the FIST dean?" names
@@ -213,7 +221,7 @@ class Retriever:
 
         # Event questions get the live calendar FIRST, but never instead of the
         # documents: if the detector misfires, the answer is still grounded in them.
-        events = events_document(query)
+        events = events_document(query, raw=raw if raw != query else None, history=history)
         if events is not None:
             events.metadata["source_label"] = "Campus Events"
             docs = [events] + docs

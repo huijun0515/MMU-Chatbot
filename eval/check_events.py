@@ -147,5 +147,16 @@ next(b for b in admin.button if "Save event" in b.label).click().run()
 created = [e for e in db.list_events() if e["title"] == "Created In Admin"]
 check("admin form creates a draft event", len(created) == 1 and created[0]["status"] == "draft", str(admin.exception))
 
+mismatch = ev(title="Date Mismatch Talk", start_at="2026-11-13T10:00", end_at="2026-11-13T12:00",
+            description="Join us on 10 Nov in the DTC.")
+edit = open_page("admin")
+edit.session_state["admin_authed"] = True
+edit.session_state["admin_last_seen"] = 10**12
+edit.session_state["ev_edit"] = mismatch
+edit.run()
+warns = [w.value for w in edit.warning]
+check("admin edit form warns when the description date differs from the event date",
+      any("mentions 10 Nov" in w and "event date is 13 Nov" in w for w in warns), warns)
+
 print("\nALL CHECKS PASSED" if not failures else f"\n{len(failures)} FAILED: {failures}")
 sys.exit(1 if failures else 0)
