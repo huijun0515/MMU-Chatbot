@@ -9,10 +9,6 @@ from functools import wraps
 import streamlit as st
 
 from core.logging_setup import logger
-from ui import nav
-
-FOOTER_TEXT = ("Unofficial student project · answers may be incomplete · "
-               "verify important matters with the relevant office.")
 
 
 def page_header(title, subtitle=None, eyebrow=None, icon=None):
@@ -26,8 +22,8 @@ def page_header(title, subtitle=None, eyebrow=None, icon=None):
 
 
 def page_footer():
-    st.markdown(f"<div class='pg-footer'>{FOOTER_TEXT}</div>", unsafe_allow_html=True)
-    nav.link("privacy", "Privacy & data notice", icon=":material/policy:")
+    """Page footer hook, called by every page. Intentionally renders nothing for now."""
+    return None
 
 
 def badge(label, kind="info"):

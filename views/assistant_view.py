@@ -214,8 +214,6 @@ def render_assistant_page():
                                                       icon=":material/refresh:", help="Ask the same question again"):
                     _regenerate(message)
 
-    st.markdown("<div class='privacy-note'>Questions and answers are logged anonymously to improve this assistant — "
-                "no names or student IDs. See the privacy notice in the footer.</div>", unsafe_allow_html=True)
     _voice_panel()
     typed = st.chat_input("Ask about MMU — English, Bahasa Melayu or Chinese", max_chars=config.CHAT_MAX_CHARS)
 

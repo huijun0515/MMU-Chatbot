@@ -216,7 +216,7 @@ t = text(at)
 check("Assistant: welcome card + suggestion chips on an empty chat", "Campus Assistant" in t and "Academic answers" in t and not at.exception)
 check("Assistant: 'nearest lecture hall' suggestion removed", "nearest lecture hall" not in t.lower())
 check("Assistant: chat input limited to 500 characters", at.chat_input[0].proto.max_chars == config.CHAT_MAX_CHARS)
-check("Assistant: privacy notice under the input", "logged anonymously" in t)
+check("Assistant: no privacy note above the input", "logged anonymously" not in t)
 
 at = page("assistant")
 at.session_state["messages"] = [{"role": "user", "content": "hi"}, {"role": "assistant", "content": "Hello!", "log_id": None}]
