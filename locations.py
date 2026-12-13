@@ -251,13 +251,6 @@ def location_card_from_context(context_docs):
 # ──────────────────────────────────────────────────────────────
 #  Student-facing directory page (Places)
 # ──────────────────────────────────────────────────────────────
-STATUS_FILTERS = {
-    "All": None,
-    "Official": ("official", "partial"),
-    "Unverified (older list)": ("unverified",),
-    "Conflict - check on site": ("conflict",),
-    "From original file": ("original",),
-}
 
 
 @st.cache_data(show_spinner=False)
@@ -295,8 +288,7 @@ def _place_dialog(loc_id):
     p = image_path(rec.get("image", ""))
     if p:
         st.image(p, width="stretch")
-    st.markdown(f"<span class='chip'>{_esc(rec.get('category', ''))}</span>"
-                + status_badge_html(rec.get("verification_status")), unsafe_allow_html=True)
+    st.markdown(f"<span class='chip'>{_esc(rec.get('category', ''))}</span>", unsafe_allow_html=True)
     st.markdown(f"<div style='font-size:1.4rem;font-weight:800'>{_esc(rec.get('name', ''))}</div>", unsafe_allow_html=True)
     if rec.get("code") and rec["code"] != rec.get("name"):
         st.caption(f"Room code: {rec['code']}" + (f" · also: {', '.join(rec['aliases'])}" if rec.get("aliases") else ""))
@@ -348,11 +340,9 @@ def _row_summary(rec):
 
 
 def _place_row(rec, key):
-    c1, c2, c3 = st.columns([5, 2.2, 1.1], vertical_alignment="center")
+    c1, c3 = st.columns([7.2, 1.1], vertical_alignment="center")
     with c1:
         st.markdown(_row_summary(rec), unsafe_allow_html=True)
-    with c2:
-        st.markdown(status_badge_html(rec.get("verification_status")) or "&nbsp;", unsafe_allow_html=True)
     with c3:
         if st.button("Details", key=f"pl_{key}", icon=":material/chevron_right:", icon_position="right", type="tertiary"):
             _place_dialog(rec["id"])
@@ -365,13 +355,12 @@ def _place_card(rec, key):
         if rec.get("opening_hours"):
             st.markdown(f"<div class='loc-sub'>🕒 {_esc(rec['opening_hours'])}</div>", unsafe_allow_html=True)
         left, right = st.columns([1.4, 1], vertical_alignment="center")
-        left.markdown(status_badge_html(rec.get("verification_status")) or "&nbsp;", unsafe_allow_html=True)
         if right.button("Details", key=f"pl_{key}", icon=":material/chevron_right:", icon_position="right", type="tertiary"):
             _place_dialog(rec["id"])
 
 
 def _clear_place_filters():
-    st.session_state.update(places_query="", places_category="All", places_building="All", places_status="All",
+    st.session_state.update(places_query="", places_category="All", places_building="All",
                             places_shown=PLACES_PAGE_LIMIT)
 
 
@@ -385,8 +374,7 @@ def render_directory_page():
         page_footer()
         return
 
-    for key, default in (("places_query", ""), ("places_category", "All"), ("places_building", "All"),
-                         ("places_status", "All")):
+    for key, default in (("places_query", ""), ("places_category", "All"), ("places_building", "All")):
         st.session_state.setdefault(key, default)
 
     st.text_input("Search", key="places_query", label_visibility="collapsed", icon=":material/search:",
@@ -401,21 +389,17 @@ def render_directory_page():
     buildings = sorted({_building_label(r) for r in items})
     with st.popover("More filters", icon=":material/tune:"):
         st.selectbox("Building", ["All"] + buildings, key="places_building")
-        st.selectbox("Verification", list(STATUS_FILTERS), key="places_status",
-                     help="Rooms from the older unofficial list may have changed.")
 
     query = st.session_state["places_query"]
     category = st.session_state["places_category"] or "All"  # None when the pill is un-selected
-    building, status = st.session_state["places_building"], st.session_state["places_status"]
-    wanted = STATUS_FILTERS.get(status)
+    building = st.session_state["places_building"]
     filtered = [
         r for r in items
         if _match(r, query)
         and (category == "All" or (r.get("category") or "Other") == category)
         and (building == "All" or _building_label(r) == building)
-        and (wanted is None or _status_key(r.get("verification_status")) in wanted)
     ]
-    filtering = bool(query.strip()) or category != "All" or building != "All" or status != "All"
+    filtering = bool(query.strip()) or category != "All" or building != "All"
 
     if not filtered:
         st.markdown("<div class='empty'>No places match. Try the room code, a shorter word, or clear the filters.</div>",
