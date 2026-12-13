@@ -171,14 +171,16 @@ def render_assistant_page():
     st.session_state.setdefault("messages", [])
     st.session_state.setdefault("chat_history", [])
 
-    head, actions = st.columns([4, 1])
-    with head:
-        page_header("Assistant", "Grounded answers from official MMU documents and the campus directory.",
-                    eyebrow="MMU Campus Assistant")
-    with actions:
-        if st.session_state.messages and st.button("New chat", icon=":material/add_comment:", width="stretch"):
-            _reset_chat()
-            st.rerun()
+    page_header("Assistant", "Grounded answers from official MMU documents and the campus directory.",
+                eyebrow="MMU Campus Assistant")
+    # Floating "New chat" button (CSS: .st-key-new_chat_fab in ui/styles.py). It stays
+    # pinned in the top bar, so a long conversation needs no scrolling back to the top.
+    if st.session_state.messages:
+        with st.container(key="new_chat_fab"):
+            if st.button("New chat", icon=":material/add_comment:", type="primary",
+                         help="Start a new conversation (clears this chat)"):
+                _reset_chat()
+                st.rerun()
 
     prompt = None
     if not st.session_state.messages:

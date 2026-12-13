@@ -177,8 +177,19 @@ mark { background:#FDE68A; color:#111827; padding:0 2px; border-radius:3px; }
 .grade-table th { background:var(--brand); color:#fff; padding:10px 16px; text-align:center; }
 .grade-table td { padding:7px 16px; text-align:center; border-bottom:1px solid var(--border); color:var(--text); }
 
+/* ── floating "New chat" button (assistant page) ──────────────
+   Pinned in the top bar, left of Streamlit's ⋮ menu, so it is always in reach
+   during a long chat and never covers the chat input. */
+.st-key-new_chat_fab { position:fixed; top:.6rem; right:3.4rem; z-index:999991;
+    width:auto !important; gap:0; }
+.st-key-new_chat_fab button { border-radius:999px; min-height:38px; padding:.25rem 1rem;
+    box-shadow:0 2px 8px rgba(0,20,70,.18); font-weight:600; }
+
 /* ── phones ──────────────────────────────────────────────────── */
 @media (max-width: 640px) {
+  .st-key-new_chat_fab { top:.55rem; right:3rem; }
+  .st-key-new_chat_fab button { padding:0; width:40px; min-height:40px; }
+  .st-key-new_chat_fab button p { display:none; }  /* icon-only on phones */
   .feature-grid { grid-template-columns:1fr; }
   .block-container { padding-left:1rem; padding-right:1rem; }
   .pg-title { font-size:1.6rem; }
