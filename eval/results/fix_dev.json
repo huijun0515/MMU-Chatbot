@@ -1,0 +1,1041 @@
+{
+  "tag": "fix_dev",
+  "k": 5,
+  "retrieval": "hybrid/interleave",
+  "embedding": "local",
+  "min_relevance_score": 0.15,
+  "metrics": {
+    "rag_source_hit": 35,
+    "rag_evidence_hit": 33,
+    "bm25_source_hit": 35,
+    "bm25_evidence_hit": 30,
+    "avg_sources_shown": 2.06,
+    "only_expected_source": 9,
+    "n_answerable": 36,
+    "no_answer_retrieval_clean": 2,
+    "n_no_answer": 8,
+    "answer_relevant": 34,
+    "no_answer_correct_e2e": 8
+  },
+  "per_question": [
+    {
+      "id": "q01",
+      "kind": "answerable",
+      "category": "policy",
+      "question": "How many credit hours to graduate?",
+      "expected_source": "2025 Academic Handbook.pdf",
+      "rag_n_chunks": 5,
+      "rag_sources": [
+        "2025 Academic Handbook.pdf",
+        "2025 MMU PostGraduate June.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": false,
+      "bm25_src": true,
+      "bm25_ev": false
+    },
+    {
+      "id": "q02",
+      "kind": "answerable",
+      "category": "facility",
+      "question": "What time does the library open?",
+      "expected_source": "MMU Melaka Facilities open hour.pdf",
+      "rag_n_chunks": 3,
+      "rag_sources": [
+        "Campus Directory",
+        "MMU Melaka Facilities open hour.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": true
+    },
+    {
+      "id": "q03",
+      "kind": "answerable",
+      "category": "policy",
+      "question": "How many times am I allowed to retake a course I failed?",
+      "expected_source": "2025 Academic Handbook.pdf",
+      "rag_n_chunks": 5,
+      "rag_sources": [
+        "2025 Academic Handbook.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": true
+    },
+    {
+      "id": "q04",
+      "kind": "answerable",
+      "category": "policy",
+      "question": "Until which week can I withdraw from a subject in a long trimester? withdrawal course",
+      "expected_source": "2025 Academic Handbook.pdf",
+      "rag_n_chunks": 5,
+      "rag_sources": [
+        "2025 Academic Handbook.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": true
+    },
+    {
+      "id": "q05",
+      "kind": "answerable",
+      "category": "policy",
+      "question": "What is the minimum passing mark for a subject? course",
+      "expected_source": "2025 Academic Handbook.pdf",
+      "rag_n_chunks": 5,
+      "rag_sources": [
+        "2025 Academic Handbook.pdf",
+        "2025 MMU PostGraduate June.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": false
+    },
+    {
+      "id": "q06",
+      "kind": "answerable",
+      "category": "policy",
+      "question": "When is the convocation ceremony usually held?",
+      "expected_source": "2025 Academic Handbook.pdf",
+      "rag_n_chunks": 4,
+      "rag_sources": [
+        "2025 Academic Handbook.pdf",
+        "Campus Events",
+        "MMU Melaka Facilities open hour.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": true
+    },
+    {
+      "id": "q07",
+      "kind": "answerable",
+      "category": "policy",
+      "question": "If I pass all my courses but my CGPA is only 1.90, can I still graduate?",
+      "expected_source": "2025 Academic Handbook.pdf",
+      "rag_n_chunks": 5,
+      "rag_sources": [
+        "2025 Academic Handbook.pdf",
+        "2025 MMU PostGraduate June.pdf",
+        "2026 Scholarship.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": true
+    },
+    {
+      "id": "q08",
+      "kind": "answerable",
+      "category": "table",
+      "question": "What is the maximum number of credit hours a non-engineering student may register in a 14-week trimester?",
+      "expected_source": "2025 Academic Handbook.pdf",
+      "rag_n_chunks": 5,
+      "rag_sources": [
+        "2025 Academic Handbook.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": true
+    },
+    {
+      "id": "q09",
+      "kind": "answerable",
+      "category": "table",
+      "question": "What CGPA do I need to get First Class Honours?",
+      "expected_source": "2025 Academic Handbook.pdf",
+      "rag_n_chunks": 5,
+      "rag_sources": [
+        "2025 Academic Handbook.pdf",
+        "2025 MMU PostGraduate June.pdf",
+        "2026 Scholarship.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": false
+    },
+    {
+      "id": "q10",
+      "kind": "answerable",
+      "category": "table",
+      "question": "How much is the graduation fee for a PhD degree?",
+      "expected_source": "2025 Academic Handbook.pdf",
+      "rag_n_chunks": 5,
+      "rag_sources": [
+        "2025 Academic Handbook.pdf",
+        "2025 MMU PostGraduate June.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": true
+    },
+    {
+      "id": "q11",
+      "kind": "answerable",
+      "category": "table",
+      "question": "What are the requirements to be on the Dean's List?",
+      "expected_source": "2025 Academic Handbook.pdf",
+      "rag_n_chunks": 5,
+      "rag_sources": [
+        "2025 Academic Handbook.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": true
+    },
+    {
+      "id": "q12",
+      "kind": "answerable",
+      "category": "scholarship",
+      "question": "Can I hold two MMU scholarships at the same time?",
+      "expected_source": "2026 Scholarship.pdf",
+      "rag_n_chunks": 5,
+      "rag_sources": [
+        "2025 Academic Handbook.pdf",
+        "2026 Scholarship.pdf",
+        "2926 March Student Guide.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": true
+    },
+    {
+      "id": "q13",
+      "kind": "answerable",
+      "category": "scholarship",
+      "question": "What CGPA must a President's Scholarship holder maintain?",
+      "expected_source": "2026 Scholarship.pdf",
+      "rag_n_chunks": 5,
+      "rag_sources": [
+        "2025 Academic Handbook.pdf",
+        "2026 Scholarship.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": true
+    },
+    {
+      "id": "q14",
+      "kind": "answerable",
+      "category": "scholarship",
+      "question": "How do I contact YUM Financial Assistance?",
+      "expected_source": "2026 Scholarship.pdf",
+      "rag_n_chunks": 3,
+      "rag_sources": [
+        "2026 Scholarship.pdf",
+        "2926 March Student Guide.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": true
+    },
+    {
+      "id": "q15",
+      "kind": "answerable",
+      "category": "table",
+      "question": "What fee discount do MMU staff with 10 years or more of service get for their children's studies?",
+      "expected_source": "2026 Scholarship.pdf",
+      "rag_n_chunks": 5,
+      "rag_sources": [
+        "2025 MMU PostGraduate June.pdf",
+        "2026 Scholarship.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": true
+    },
+    {
+      "id": "q16",
+      "kind": "answerable",
+      "category": "table",
+      "question": "What are the Examinations and Records Unit opening hours on Friday?",
+      "expected_source": "MMU Melaka Facilities open hour.pdf",
+      "rag_n_chunks": 5,
+      "rag_sources": [
+        "2025 Academic Handbook.pdf",
+        "Campus Directory",
+        "MMU Melaka Facilities open hour.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": true
+    },
+    {
+      "id": "q17",
+      "kind": "answerable",
+      "category": "calendar",
+      "question": "When is Labour Day in 2026?",
+      "expected_source": "2026 Academic Calendar.pdf",
+      "rag_n_chunks": 3,
+      "rag_sources": [
+        "2026 Academic Calendar.pdf",
+        "2926 March Student Guide.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": true
+    },
+    {
+      "id": "q18",
+      "kind": "answerable",
+      "category": "calendar",
+      "question": "When does the July/August 2026 trimester begin? jul aug",
+      "expected_source": "2026 Academic Calendar.pdf",
+      "rag_n_chunks": 5,
+      "rag_sources": [
+        "2026 Academic Calendar.pdf",
+        "2926 March Student Guide.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": true
+    },
+    {
+      "id": "q19",
+      "kind": "answerable",
+      "category": "table",
+      "question": "Where is the Welcoming Day held at the Melaka campus?",
+      "expected_source": "2926 March Student Guide.pdf",
+      "rag_n_chunks": 5,
+      "rag_sources": [
+        "2026 Academic Calendar.pdf",
+        "2926 March Student Guide.pdf",
+        "Campus Directory",
+        "MMU Melaka Facilities open hour.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": false,
+      "bm25_src": true,
+      "bm25_ev": false
+    },
+    {
+      "id": "q20",
+      "kind": "answerable",
+      "category": "people",
+      "question": "Which courses does Alvin Lim teach?",
+      "expected_source": "Lecturer Cv Info.pdf",
+      "rag_n_chunks": 2,
+      "rag_sources": [
+        "Lecturer Cv Info.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": true
+    },
+    {
+      "id": "q21",
+      "kind": "answerable",
+      "category": "people",
+      "question": "Who is the President of MMU?",
+      "expected_source": "2025 MMU PostGraduate June.pdf",
+      "rag_n_chunks": 5,
+      "rag_sources": [
+        "2025 Academic Handbook.pdf",
+        "2025 MMU PostGraduate June.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": true
+    },
+    {
+      "id": "q22",
+      "kind": "answerable",
+      "category": "table",
+      "question": "What is the registration fee for local postgraduate students?",
+      "expected_source": "2025 MMU PostGraduate June.pdf",
+      "rag_n_chunks": 5,
+      "rag_sources": [
+        "2025 MMU PostGraduate June.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": true
+    },
+    {
+      "id": "q23",
+      "kind": "answerable",
+      "category": "location",
+      "question": "Where is the finance office located?",
+      "expected_source": "Campus Directory",
+      "rag_n_chunks": 2,
+      "rag_sources": [
+        "2025 Academic Handbook.pdf",
+        "Campus Directory"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": true
+    },
+    {
+      "id": "q24",
+      "kind": "answerable",
+      "category": "location",
+      "question": "Where can I go to pay my fees?",
+      "expected_source": "Campus Directory",
+      "rag_n_chunks": 4,
+      "rag_sources": [
+        "2025 Academic Handbook.pdf",
+        "2926 March Student Guide.pdf"
+      ],
+      "rag_src": false,
+      "rag_ev": false,
+      "bm25_src": false,
+      "bm25_ev": false
+    },
+    {
+      "id": "q25",
+      "kind": "answerable",
+      "category": "location",
+      "question": "Where is SSC?",
+      "expected_source": "Campus Directory",
+      "rag_n_chunks": 2,
+      "rag_sources": [
+        "2025 Academic Handbook.pdf",
+        "Campus Directory"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": true
+    },
+    {
+      "id": "n01",
+      "kind": "no_answer",
+      "category": "out_of_data",
+      "question": "What is the total number of credit hours required for the Bachelor of Software Engineering programme?",
+      "expected_source": null,
+      "rag_n_chunks": 5,
+      "rag_sources": [
+        "2025 Academic Handbook.pdf",
+        "2025 MMU PostGraduate June.pdf"
+      ]
+    },
+    {
+      "id": "n02",
+      "kind": "no_answer",
+      "category": "out_of_data",
+      "question": "What is the bus timetable from the Melaka campus to Melaka Sentral?",
+      "expected_source": null,
+      "rag_n_chunks": 5,
+      "rag_sources": [
+        "2926 March Student Guide.pdf",
+        "Campus Directory",
+        "Lecturer Cv Info.pdf",
+        "MMU Melaka Facilities open hour.pdf"
+      ]
+    },
+    {
+      "id": "n03",
+      "kind": "no_answer",
+      "category": "out_of_data",
+      "question": "Where can I park my car on campus and how much is a parking sticker?",
+      "expected_source": null,
+      "rag_n_chunks": 0,
+      "rag_sources": []
+    },
+    {
+      "id": "n04",
+      "kind": "no_answer",
+      "category": "out_of_data",
+      "question": "Does MMU offer a Bachelor of Medicine (MBBS) programme?",
+      "expected_source": null,
+      "rag_n_chunks": 5,
+      "rag_sources": [
+        "2025 Academic Handbook.pdf",
+        "2025 MMU PostGraduate June.pdf",
+        "2026 Scholarship.pdf"
+      ]
+    },
+    {
+      "id": "n05",
+      "kind": "no_answer",
+      "category": "out_of_data",
+      "question": "Is there a laundry service in the hostel and how much does it cost?",
+      "expected_source": null,
+      "rag_n_chunks": 0,
+      "rag_sources": []
+    },
+    {
+      "id": "ms1",
+      "kind": "answerable",
+      "category": "multilingual",
+      "question": "library opening hours weekdays trimester",
+      "expected_source": "MMU Melaka Facilities open hour.pdf",
+      "rag_n_chunks": 5,
+      "rag_sources": [
+        "2926 March Student Guide.pdf",
+        "Campus Directory",
+        "MMU Melaka Facilities open hour.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": true
+    },
+    {
+      "id": "ms2",
+      "kind": "answerable",
+      "category": "multilingual",
+      "question": "How many times can I repeat a failed subject? course",
+      "expected_source": "2025 Academic Handbook.pdf",
+      "rag_n_chunks": 5,
+      "rag_sources": [
+        "2025 Academic Handbook.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": true
+    },
+    {
+      "id": "ms3",
+      "kind": "answerable",
+      "category": "multilingual",
+      "question": "FIST Unix Lab location",
+      "expected_source": "Campus Directory",
+      "rag_n_chunks": 2,
+      "rag_sources": [
+        "Campus Directory",
+        "Lecturer Cv Info.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": true
+    },
+    {
+      "id": "zh1",
+      "kind": "answerable",
+      "category": "multilingual",
+      "question": "library exam week opening hours",
+      "expected_source": "MMU Melaka Facilities open hour.pdf",
+      "rag_n_chunks": 5,
+      "rag_sources": [
+        "2025 Academic Handbook.pdf",
+        "Campus Directory",
+        "MMU Melaka Facilities open hour.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": true
+    },
+    {
+      "id": "zh2",
+      "kind": "answerable",
+      "category": "multilingual",
+      "question": "Minimum CGPA required for graduation",
+      "expected_source": "2025 Academic Handbook.pdf",
+      "rag_n_chunks": 5,
+      "rag_sources": [
+        "2025 Academic Handbook.pdf",
+        "2025 MMU PostGraduate June.pdf",
+        "2026 Scholarship.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": true
+    },
+    {
+      "id": "zh3",
+      "kind": "answerable",
+      "category": "multilingual",
+      "question": "Where is MNCR1001?",
+      "expected_source": "Campus Directory",
+      "rag_n_chunks": 1,
+      "rag_sources": [
+        "Campus Directory"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": true
+    },
+    {
+      "id": "s1",
+      "kind": "answerable",
+      "category": "suggestion",
+      "question": "Where is the FIST Unix Lab?",
+      "expected_source": "Campus Directory",
+      "rag_n_chunks": 2,
+      "rag_sources": [
+        "Campus Directory",
+        "Lecturer Cv Info.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": true
+    },
+    {
+      "id": "s2",
+      "kind": "answerable",
+      "category": "suggestion",
+      "question": "Library hours during exam week",
+      "expected_source": "MMU Melaka Facilities open hour.pdf",
+      "rag_n_chunks": 5,
+      "rag_sources": [
+        "2025 Academic Handbook.pdf",
+        "Campus Directory",
+        "MMU Melaka Facilities open hour.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": true
+    },
+    {
+      "id": "s3",
+      "kind": "answerable",
+      "category": "suggestion",
+      "question": "How do I withdraw from a subject? withdrawal course",
+      "expected_source": "2025 Academic Handbook.pdf",
+      "rag_n_chunks": 5,
+      "rag_sources": [
+        "2025 Academic Handbook.pdf",
+        "2926 March Student Guide.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": true
+    },
+    {
+      "id": "s4",
+      "kind": "answerable",
+      "category": "suggestion",
+      "question": "Scholarships for undergraduates",
+      "expected_source": "2026 Scholarship.pdf",
+      "rag_n_chunks": 5,
+      "rag_sources": [
+        "2025 Academic Handbook.pdf",
+        "2026 Scholarship.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": false
+    },
+    {
+      "id": "ne1",
+      "kind": "answerable",
+      "category": "event_routing",
+      "question": "What is happening to my result if I miss the exam?",
+      "expected_source": "2025 Academic Handbook.pdf",
+      "rag_n_chunks": 5,
+      "rag_sources": [
+        "2025 Academic Handbook.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": true
+    },
+    {
+      "id": "ne2",
+      "kind": "no_answer",
+      "category": "event_routing",
+      "question": "What extracurricular activities count for co-curriculum credits?",
+      "expected_source": null,
+      "rag_n_chunks": 5,
+      "rag_sources": [
+        "2025 Academic Handbook.pdf",
+        "2025 MMU PostGraduate June.pdf"
+      ]
+    },
+    {
+      "id": "ne3",
+      "kind": "no_answer",
+      "category": "event_routing",
+      "question": "Can I get MPU credit for sports activities?",
+      "expected_source": null,
+      "rag_n_chunks": 5,
+      "rag_sources": [
+        "2025 Academic Handbook.pdf",
+        "2025 MMU PostGraduate June.pdf",
+        "2026 Scholarship.pdf"
+      ]
+    },
+    {
+      "id": "ne4",
+      "kind": "no_answer",
+      "category": "event_routing",
+      "question": "Is the sports complex open on Saturday?",
+      "expected_source": null,
+      "rag_n_chunks": 3,
+      "rag_sources": [
+        "2026 Scholarship.pdf",
+        "MMU Melaka Facilities open hour.pdf"
+      ]
+    }
+  ],
+  "llm": {
+    "q01": {
+      "grounded": false,
+      "sources": [],
+      "answer": "I'm sorry, I couldn't find that specific information in the current data. Please contact the Student Service Centre email ssc@mmu.edu.my for further assistance.",
+      "relevant": false
+    },
+    "q02": {
+      "grounded": true,
+      "sources": [
+        "MMU Melaka Facilities open hour.pdf",
+        "Campus Directory"
+      ],
+      "answer": "Here are the operating hours for the Siti Hasmah Digital Library (and Law Library):\n\n* **Trimester:** Mon–Fri 9:00 AM – 10:00 PM, Sat–Sun 9:00 AM – 5:00 PM\n* **Trimester Break:** Mon–Fri 9:00 AM – 5:00 PM, Weekend Closed\n* **Examination Week:** Daily 9:00 AM – 12:00 AM\n* **Public Holidays:** Closed",
+      "relevant": true
+    },
+    "q03": {
+      "grounded": true,
+      "sources": [
+        "2025 Academic Handbook.pdf"
+      ],
+      "answer": "Based on the 2025 Academic Handbook, a student may be allowed to repeat a course up to a maximum of two (2) times.",
+      "relevant": true
+    },
+    "q04": {
+      "grounded": true,
+      "sources": [
+        "2025 Academic Handbook.pdf"
+      ],
+      "answer": "Course withdrawal in a long trimester is permissible up to **week seven (7)**.",
+      "relevant": true
+    },
+    "q05": {
+      "grounded": true,
+      "sources": [
+        "2025 Academic Handbook.pdf"
+      ],
+      "answer": "Starting Trimester 3 2022/2023 (term id 2230), the minimum passing mark is 40% (grade D) for all programmes in career Foundation, Diploma, and Bachelor (UGRD & UGDE), except for programmes governed by professional bodies:\n* Bachelor of Law (FOL)\n* Bachelor of Accounting (FOB and FOM)\n* Diploma in Accounting (FOB)",
+      "relevant": true
+    },
+    "q06": {
+      "grounded": true,
+      "sources": [
+        "2025 Academic Handbook.pdf"
+      ],
+      "answer": "Based on the academic handbook, the convocation ceremony is normally held in November/December every year.",
+      "relevant": true
+    },
+    "q07": {
+      "grounded": true,
+      "sources": [
+        "2025 Academic Handbook.pdf"
+      ],
+      "answer": "No, you cannot graduate. \n\nAccording to the 2025 Academic Handbook:\n* Students will not graduate if they pass all courses stipulated in the program structure but obtain a CGPA of less than 2.00.\n* The graduation requirement is a CGPA and GPA of at least 2.00, and students are required to repeat any course(s) to increase their CGPA to at least 2.00.\n* Additionally, students must meet the MUET Exit Requirement too.",
+      "relevant": true
+    },
+    "q08": {
+      "grounded": true,
+      "sources": [
+        "2025 Academic Handbook.pdf"
+      ],
+      "answer": "Based on the 2025 Academic Handbook, the maximum number of credit hours for a non-engineering student in a 14-week lecture-week trimester is:\n\n* **20 CH**",
+      "relevant": true
+    },
+    "q09": {
+      "grounded": true,
+      "sources": [
+        "2025 Academic Handbook.pdf",
+        "2026 Scholarship.pdf"
+      ],
+      "answer": "To get First Class Honours for a Bachelor’s Degree Programme, you need the following CGPA:\n\n* **First Class Honours CGPA:** 3.67 – 4.00",
+      "relevant": true
+    },
+    "q10": {
+      "grounded": true,
+      "sources": [
+        "2025 Academic Handbook.pdf"
+      ],
+      "answer": "The graduation fee for a PhD degree is RM 450.00.",
+      "relevant": true
+    },
+    "q11": {
+      "grounded": true,
+      "sources": [
+        "2025 Academic Handbook.pdf"
+      ],
+      "answer": "To be on the Dean's List, students must fulfil the following requirements:\n\n* Achieve the minimum GPA:\n  * Foundation: 3.67\n  * Bachelor / Diploma: 3.50\n* Meet the minimum total credit hours for graded subjects:\n  * Long Trimester: 12 credit hours\n  * Short Trimester: 6 credit hours",
+      "relevant": true
+    },
+    "q12": {
+      "grounded": true,
+      "sources": [
+        "2026 Scholarship.pdf"
+      ],
+      "answer": "No, you cannot. According to the university's scholarship guidelines:\n* Students are only entitled to ONE MMU scholarship at any one time (scholarships include scholarships, awards, discounts, and fee waivers).\n* Combining scholarships/financial aids from MMU is NOT allowed.",
+      "relevant": true
+    },
+    "q13": {
+      "grounded": true,
+      "sources": [
+        "2026 Scholarship.pdf"
+      ],
+      "answer": "A President's Scholarship recipient must maintain a CGPA of 3.50 throughout their duration of study.",
+      "relevant": true
+    },
+    "q14": {
+      "grounded": true,
+      "sources": [
+        "2026 Scholarship.pdf"
+      ],
+      "answer": "You can contact YUM Financial Assistance through the following details:\n\n* **Phone:** 03-8312 5040/5043/5103\n* **Email:** yum@mmu.edu.my\n* **Website:** https://yum.mmu.edu.my",
+      "relevant": true
+    },
+    "q15": {
+      "grounded": true,
+      "sources": [
+        "2026 Scholarship.pdf"
+      ],
+      "answer": "Based on the provided information, MMU staff who have served a minimum of one year are eligible to apply for a programme fee discount for themselves or their dependents (which include legal children). \n\nFor staff with **10 years and above** of service, the discount is:\n* **50%**",
+      "relevant": true
+    },
+    "q16": {
+      "grounded": true,
+      "sources": [
+        "MMU Melaka Facilities open hour.pdf",
+        "Campus Directory",
+        "2025 Academic Handbook.pdf"
+      ],
+      "answer": "The operating hours for the Examinations and Records Unit on Friday are:\n\n* 8:30 AM – 12:45 PM\n* 2:30 PM – 5:45 PM",
+      "relevant": true
+    },
+    "q17": {
+      "grounded": true,
+      "sources": [
+        "2026 Academic Calendar.pdf",
+        "2926 March Student Guide.pdf"
+      ],
+      "answer": "Labour Day in 2026 is on **1 May (Fri)**.",
+      "relevant": true
+    },
+    "q18": {
+      "grounded": true,
+      "sources": [
+        "2026 Academic Calendar.pdf",
+        "2926 March Student Guide.pdf"
+      ],
+      "answer": "Based on the academic calendar, the Trimester Jul/Aug 2026 (Term 2620) dates are as follows:\n\n* **Week 1:** 10 Aug - 16 Aug 2026 (The trimester begins on 10 August 2026).",
+      "relevant": true
+    },
+    "q19": {
+      "grounded": true,
+      "sources": [
+        "Campus Directory",
+        "2926 March Student Guide.pdf"
+      ],
+      "answer": "The MMU Welcoming Day at the Melaka campus is held at the **Exam Hall** (also known as MCMR0001, Ext. Exam Hall, or MCAR0001). \n\nHere are the details for the venue:\n* **Location / How to get there:** On the east side of the running track, next to Block J (ITSD), per the official map.\n* **Date:** 29 March 2026.",
+      "relevant": true
+    },
+    "q20": {
+      "grounded": true,
+      "sources": [
+        "Lecturer Cv Info.pdf"
+      ],
+      "answer": "Based on the provided information, Mr. Alvin Lim teaches the following undergraduate and postgraduate courses:\n\n* Data Structure and Algorithms\n* Database Systems\n* Computer Architecture and Organisation",
+      "relevant": true
+    },
+    "q21": {
+      "grounded": true,
+      "sources": [
+        "2025 MMU PostGraduate June.pdf"
+      ],
+      "answer": "The President of MMU is Prof. Dato’ Dr. Mazliham Mohd Su’ud.",
+      "relevant": true
+    },
+    "q22": {
+      "grounded": true,
+      "sources": [
+        "2025 MMU PostGraduate June.pdf"
+      ],
+      "answer": "Based on the provided data, the registration fee for local postgraduate students is RM570.",
+      "relevant": true
+    },
+    "q23": {
+      "grounded": true,
+      "sources": [
+        "Campus Directory",
+        "2025 Academic Handbook.pdf"
+      ],
+      "answer": "The Finance Division (also known as Finance, Financial Department, or Bursary) is located in the building shared with the Student Services Centre [Source: Campus Directory].",
+      "relevant": true
+    },
+    "q24": {
+      "grounded": true,
+      "sources": [
+        "2926 March Student Guide.pdf"
+      ],
+      "answer": "You can make a payment for your fees via:\n\n* **MMU E-Payment:** https://bit.ly/3i7hRml (Select “Payment Fee Type Tuition/Program Fee)\n* **Flywire (payment from overseas):** mmulanding.flywire.com",
+      "relevant": false
+    },
+    "q25": {
+      "grounded": true,
+      "sources": [
+        "2025 Academic Handbook.pdf",
+        "Campus Directory"
+      ],
+      "answer": "Based on the provided information, the Student Service Centre (SSC) is located at the Finance Division (in a building shared with the Finance Division) for both campuses. \n\n*(Source: Campus Directory & 2025 Academic Handbook.pdf, page 74)*",
+      "relevant": true
+    },
+    "n01": {
+      "grounded": false,
+      "sources": [],
+      "answer": "I'm sorry, I couldn't find that specific information in the current data. Please contact the Student Service Centre email ssc@mmu.edu.my for further assistance.",
+      "correct_no_answer": true
+    },
+    "n02": {
+      "grounded": false,
+      "sources": [],
+      "answer": "I'm sorry, I couldn't find that specific information in the current data. Please contact the Student Service Centre email ssc@mmu.edu.my for further assistance.",
+      "correct_no_answer": true
+    },
+    "n03": {
+      "grounded": false,
+      "sources": [],
+      "answer": "I'm sorry, I couldn't find that specific information in the current data. Please contact the Student Service Centre email ssc@mmu.edu.my for further assistance.",
+      "correct_no_answer": true
+    },
+    "n04": {
+      "grounded": false,
+      "sources": [],
+      "answer": "I'm sorry, I couldn't find that specific information in the current data. Please contact the Student Service Centre email ssc@mmu.edu.my for further assistance.",
+      "correct_no_answer": true
+    },
+    "n05": {
+      "grounded": false,
+      "sources": [],
+      "answer": "I'm sorry, I couldn't find that specific information in the current data. Please contact the Student Service Centre email ssc@mmu.edu.my for further assistance.",
+      "correct_no_answer": true
+    },
+    "ms1": {
+      "grounded": true,
+      "sources": [
+        "Campus Directory"
+      ],
+      "answer": "Pukul berapa perpustakaan dibuka pada hari bekerja semasa trimester:\n\n* 9:00 AM – 10:00 PM",
+      "relevant": true
+    },
+    "ms2": {
+      "grounded": true,
+      "sources": [
+        "2025 Academic Handbook.pdf"
+      ],
+      "answer": "Berdasarkan Buku Panduan Akademik 2025, pelajar dibenarkan mengulang sesuatu kursus (subjek) sehingga maksimum **dua (2) kali**. \n\nWalau bagaimanapun, jika pelajar gagal dalam kursus tersebut lebih daripada dua kali dan status mereka adalah *dismissed* (diberhentikan), rayuan untuk penempatan semula TIDAK akan dipertimbangkan.",
+      "relevant": true
+    },
+    "ms3": {
+      "grounded": true,
+      "sources": [
+        "Campus Directory"
+      ],
+      "answer": "Makmal Unix FIST (juga dikenali sebagai UX01) terletak di:\n* Kod Bilik: MNCR1001\n* Bangunan / Blok: FIST building\n* Aras: Level 1\n\n*(Maklumat ini tidak disahkan kerana diambil daripada senarai tidak rasmi yang lebih lama (2014/15), dan maklumat bilik ini mungkin telah berubah.)*",
+      "relevant": true
+    },
+    "zh1": {
+      "grounded": true,
+      "sources": [
+        "Campus Directory",
+        "MMU Melaka Facilities open hour.pdf"
+      ],
+      "answer": "图书馆（Siti Hasmah Digital Library）在考试周的开放时间为：\n\n* 每日：9:00 AM – 12:00 AM",
+      "relevant": true
+    },
+    "zh2": {
+      "grounded": true,
+      "sources": [
+        "2025 MMU PostGraduate June.pdf",
+        "2025 Academic Handbook.pdf",
+        "2026 Scholarship.pdf"
+      ],
+      "answer": "毕业要求的最低 CGPA 是 2.00。",
+      "relevant": true
+    },
+    "zh3": {
+      "grounded": true,
+      "sources": [
+        "Campus Directory"
+      ],
+      "answer": "MNCR1001 的位置如下：\n\n* **地点名称 / 空间：** FIST Unix Lab (UX01)\n* **建筑 / 街区：** FIST building\n* **楼层：** Level 1（未验证）\n* **校园位置：** MMU Melaka campus\n\n*注意：此信息来自较旧的非官方列表 (2014/15)，信息状态为 UNVERIFIED，因此房间信息可能已更改。*",
+      "relevant": true
+    },
+    "s1": {
+      "grounded": true,
+      "sources": [
+        "Campus Directory"
+      ],
+      "answer": "The FIST Unix Lab (also known as UX01) is located at:\n* Room code: MNCR1001\n* Building / block: FIST building\n* Floor: Level 1 (Note: This information is UNVERIFIED—taken from an older unofficial list (2014/15) and may have changed).",
+      "relevant": true
+    },
+    "s2": {
+      "grounded": true,
+      "sources": [
+        "Campus Directory",
+        "MMU Melaka Facilities open hour.pdf"
+      ],
+      "answer": "Here are the operating hours for the Siti Hasmah Digital Library during exam week:\n\n* **Exam week:** Daily 9:00 AM – 12:00 AM",
+      "relevant": true
+    },
+    "s3": {
+      "grounded": false,
+      "sources": [],
+      "answer": "Based on the provided documents, here is how course withdrawal works:\n\n* **Eligibility & Timing:** Course withdrawal is permissible up to:\n  * Week seven (7) for a long trimester\n  * Week four (4) for a short trimester\n* **Conditions:** You are allowed to withdraw from any registered course provided your academic load does not fall below the prescribed minimum load.\n* **Grade Result:** Withdrawal will result in an automatic grade of \"W\" being recorded, which is not used in the computation of your GPA and CGPA.\n\nThe provided passages state the rules, deadlines, and grade implications for course withdrawal, but they do not cover the step-by-step online procedure or navigation to submit a course withdrawal. \n\nOnly if they contain NOTHING relevant to the question, reply (in the user's language, keeping this English marker text too): \"I'm sorry, I couldn't find that specific information in the current data. Please contact the Student Service Centre email ssc@mmu.edu.my for further assistance.\"",
+      "relevant": true
+    },
+    "s4": {
+      "grounded": true,
+      "sources": [
+        "2026 Scholarship.pdf"
+      ],
+      "answer": "Based on the provided data, here are the details regarding MMU scholarships:\n\n* **Applications:** \n  * MMU Scholarships, Financial Aid, and Rebates require an application submitted at: [https://www.mmu.edu.my//f_inancial-assistance/](https://www.mmu.edu.my//f_inancial-assistance/). They will not be considered without an application.\n  * Late and incomplete application forms will not be considered for selection.\n  * Students are required to provide information on the family’s financial position in the application form.\n* **Evaluation and Selection:** \n  * All scholarship applicants will be evaluated and shortlisted by the Scholarship Committee, and shortlisted students might be called for an interview.\n  * Meeting the criteria does not automatically guarantee a scholarship. \n  * **Exception (MMU Merit Scholarship):** Applicants who meet the minimum eligibility criteria and submit a complete application will be automatically awarded the scholarship, subject to the approved quota and availability of funds.\n  * Students may be awarded a sum that may be less than what is stipulated/published, depending on the availability of the Scholarship Fund.\n* **Terms and Conditions:**\n  * Students are only entitled to ONE MMU scholarship at any one time (combining scholarships, awards, discounts, and fee waivers from MMU is not allowed).\n  * Scholarships, rebates, or discounts are not applicable to programmes that have already been discounted or are under a promotional package.\n  * The scholarship/tuition fee waiver and discount are not applicable for the payment of re-sit/re-take of subjects.\n  * Students are required to pay any fees incurred that are not covered by the Scholarship/Financial Aid.\n  * Students are required to comply with the Terms and Conditions in the Scholarship Agreement or the Letter of Award.\n  * MMU reserves the right to revoke any scholarship due to termination of student status, withdrawal, change of programme, or if the information furnished by the student is found to be false, misleading, or untrue.",
+      "relevant": true
+    },
+    "ne1": {
+      "grounded": true,
+      "sources": [
+        "2025 Academic Handbook.pdf"
+      ],
+      "answer": "根据您缺考的原因，您的考试结果处理方式如下：\n\n* **因医疗（健康问题）或人道主义原因缺考：**\n  * 该科目的状态将被记录为“Incomplete”（I / 未完成）。\n  * 您将被允许参加该特定科目的补考（Supplementary examination），该补考将被视为期末正考。\n  * 您必须在病假最后一天或考试日期的两（2）个工作日内，将医疗报告和病假单（MC）提交给 ERU。\n\n* **因不可预见的紧急情况缺考：**\n  * 通常须在考试日期的两（2）个工作日内向 ERU 提交官方证明。\n\n* **因考官委员会（Board of Examiners）不接受的原因缺考：**\n  * 考官委员会可能会将您在该特定科目的状态记录为“Fail”（失败，即 F 或 FL）。\n  * 或者，若获得“I”级但缺席补考且理由不被接受，状态可能会被记录为“U”，您必须在学院再次开设该科目时重修。\n\n* **无任何原因缺考（或无正当理由缺考 / 未经官方批准的缺考）：**\n  * 考官委员会会将您在该特定科目的状态记录为“U”（代表“0”分）。\n  * 代码“U”相当于“F”或“FL”等级。\n  * 您必须在学院再次开设该科目时重修该科目。\n\n* **被禁止参加考试（Barred）：**\n  * 如果您被禁止参加考试，将被视为考试不及格，代码为“R”，相当于“F”或“FL”等级。",
+      "relevant": true
+    },
+    "ne2": {
+      "grounded": false,
+      "sources": [],
+      "answer": "I'm sorry, I couldn't find that specific information in the current data. Please contact the Student Service Centre email ssc@mmu.edu.my for further assistance.",
+      "correct_no_answer": true
+    },
+    "ne3": {
+      "grounded": false,
+      "sources": [],
+      "answer": "I'm sorry, I couldn't find that specific information in the current data. Please contact the Student Service Centre email ssc@mmu.edu.my for further assistance.",
+      "correct_no_answer": true
+    },
+    "ne4": {
+      "grounded": false,
+      "sources": [],
+      "answer": "I'm sorry, I couldn't find that specific information in the current data. Please contact the Student Service Centre email ssc@mmu.edu.my for further assistance.",
+      "correct_no_answer": true
+    }
+  }
+}

@@ -1,0 +1,347 @@
+{
+  "tag": "followup_held",
+  "k": 5,
+  "retrieval": "hybrid/interleave",
+  "embedding": "local",
+  "min_relevance_score": 0.15,
+  "metrics": {
+    "rag_source_hit": 11,
+    "rag_evidence_hit": 11,
+    "bm25_source_hit": 11,
+    "bm25_evidence_hit": 10,
+    "avg_sources_shown": 1.91,
+    "only_expected_source": 4,
+    "n_answerable": 11,
+    "no_answer_retrieval_clean": 0,
+    "n_no_answer": 3,
+    "answer_relevant": 11,
+    "no_answer_correct_e2e": 3
+  },
+  "per_question": [
+    {
+      "id": "h01",
+      "kind": "answerable",
+      "category": "policy",
+      "question": "What is the maximum credit that can be transferred from a Certificate to a Diploma?",
+      "expected_source": "2025 Academic Handbook.pdf",
+      "rag_n_chunks": 5,
+      "rag_sources": [
+        "2025 Academic Handbook.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": true
+    },
+    {
+      "id": "h02",
+      "kind": "answerable",
+      "category": "policy",
+      "question": "What grade is recorded if I withdraw from a course? withdrawal",
+      "expected_source": "2025 Academic Handbook.pdf",
+      "rag_n_chunks": 5,
+      "rag_sources": [
+        "2025 Academic Handbook.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": true
+    },
+    {
+      "id": "h03",
+      "kind": "answerable",
+      "category": "policy",
+      "question": "If I repeat a course, which of my grades counts towards my CGPA?",
+      "expected_source": "2025 Academic Handbook.pdf",
+      "rag_n_chunks": 5,
+      "rag_sources": [
+        "2025 Academic Handbook.pdf",
+        "2026 Scholarship.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": true
+    },
+    {
+      "id": "h04",
+      "kind": "answerable",
+      "category": "table",
+      "question": "What is the minimum academic load for a student following the programme structure in a long trimester?",
+      "expected_source": "2025 Academic Handbook.pdf",
+      "rag_n_chunks": 5,
+      "rag_sources": [
+        "2025 Academic Handbook.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": true
+    },
+    {
+      "id": "h05",
+      "kind": "answerable",
+      "category": "scholarship",
+      "question": "When is the closing date to apply for the JAWHAR scholarship?",
+      "expected_source": "2026 Scholarship.pdf",
+      "rag_n_chunks": 5,
+      "rag_sources": [
+        "2026 Scholarship.pdf",
+        "2926 March Student Guide.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": true
+    },
+    {
+      "id": "h06",
+      "kind": "answerable",
+      "category": "scholarship",
+      "question": "What discount does MMU give to alumni?",
+      "expected_source": "2026 Scholarship.pdf",
+      "rag_n_chunks": 5,
+      "rag_sources": [
+        "2025 MMU PostGraduate June.pdf",
+        "2026 Scholarship.pdf",
+        "2926 March Student Guide.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": true
+    },
+    {
+      "id": "h07",
+      "kind": "answerable",
+      "category": "table",
+      "question": "What time is the main registration on Welcoming Day?",
+      "expected_source": "2926 March Student Guide.pdf",
+      "rag_n_chunks": 5,
+      "rag_sources": [
+        "2926 March Student Guide.pdf",
+        "MMU Melaka Facilities open hour.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": true
+    },
+    {
+      "id": "h08",
+      "kind": "answerable",
+      "category": "people",
+      "question": "How many international students study at MMU?",
+      "expected_source": "2025 MMU PostGraduate June.pdf",
+      "rag_n_chunks": 5,
+      "rag_sources": [
+        "2025 Academic Handbook.pdf",
+        "2025 MMU PostGraduate June.pdf",
+        "2026 Scholarship.pdf",
+        "2926 March Student Guide.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": false
+    },
+    {
+      "id": "h09",
+      "kind": "answerable",
+      "category": "facility",
+      "question": "Where is the CIMB ATM located?",
+      "expected_source": "MMU Melaka Facilities open hour.pdf",
+      "rag_n_chunks": 3,
+      "rag_sources": [
+        "Campus Directory",
+        "MMU Melaka Facilities open hour.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": true
+    },
+    {
+      "id": "h10",
+      "kind": "answerable",
+      "category": "calendar",
+      "question": "When is Deepavali in 2026?",
+      "expected_source": "2026 Academic Calendar.pdf",
+      "rag_n_chunks": 2,
+      "rag_sources": [
+        "2026 Academic Calendar.pdf",
+        "2926 March Student Guide.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": true
+    },
+    {
+      "id": "h11",
+      "kind": "answerable",
+      "category": "people",
+      "question": "What are Alvin Lim's research interests?",
+      "expected_source": "Lecturer Cv Info.pdf",
+      "rag_n_chunks": 2,
+      "rag_sources": [
+        "Lecturer Cv Info.pdf"
+      ],
+      "rag_src": true,
+      "rag_ev": true,
+      "bm25_src": true,
+      "bm25_ev": true
+    },
+    {
+      "id": "hn1",
+      "kind": "no_answer",
+      "category": "out_of_data",
+      "question": "What are the opening hours of the campus bookstore?",
+      "expected_source": null,
+      "rag_n_chunks": 5,
+      "rag_sources": [
+        "2025 MMU PostGraduate June.pdf",
+        "2926 March Student Guide.pdf",
+        "Campus Directory",
+        "MMU Melaka Facilities open hour.pdf"
+      ]
+    },
+    {
+      "id": "hn2",
+      "kind": "no_answer",
+      "category": "out_of_data",
+      "question": "Is there a shuttle service between the Melaka and Cyberjaya campuses?",
+      "expected_source": null,
+      "rag_n_chunks": 5,
+      "rag_sources": [
+        "2025 Academic Handbook.pdf",
+        "2025 MMU PostGraduate June.pdf",
+        "2926 March Student Guide.pdf",
+        "MMU Melaka Facilities open hour.pdf"
+      ]
+    },
+    {
+      "id": "hn3",
+      "kind": "no_answer",
+      "category": "out_of_data",
+      "question": "What is the dress code for lab sessions?",
+      "expected_source": null,
+      "rag_n_chunks": 2,
+      "rag_sources": [
+        "2025 Academic Handbook.pdf",
+        "Campus Directory"
+      ]
+    }
+  ],
+  "llm": {
+    "h01": {
+      "grounded": true,
+      "sources": [
+        "2025 Academic Handbook.pdf"
+      ],
+      "answer": "Based on the provided documents, the maximum transferable credit from a Certificate (MQF Level 3) to a Diploma (MQF Level 4) is **30% of the total Diploma programme’s credit**.",
+      "relevant": true
+    },
+    "h02": {
+      "grounded": true,
+      "sources": [
+        "2025 Academic Handbook.pdf"
+      ],
+      "answer": "If you withdraw from a course, the recorded grade and related details are:\n\n* An automatic grade of “W” will be recorded.\n* This grade will not be used in the computation of your Grade Point Average (GPA) and Cumulative Grade Point Average (CGPA).\n* Course withdrawal is permissible up to week seven (7) for a long trimester and week four (4) for a short trimester, provided your academic load does not fall below the prescribed minimum load.",
+      "relevant": true
+    },
+    "h03": {
+      "grounded": true,
+      "sources": [
+        "2025 Academic Handbook.pdf"
+      ],
+      "answer": "Based on the provided document, where a student has repeated a course:\n* Only the **BEST** grade shall be taken into account for the computation of the Cumulative Grade Point Average (CGPA).",
+      "relevant": true
+    },
+    "h04": {
+      "grounded": true,
+      "sources": [
+        "2025 Academic Handbook.pdf"
+      ],
+      "answer": "Based on the provided documents, the minimum academic load for a returning student following the programme structure (FPS) is:\n\n* 14 lecture-week trimester: 12 Credit Hours (CH)\n* 7 lecture-week trimester: 6 Credit Hours (CH)",
+      "relevant": true
+    },
+    "h05": {
+      "grounded": true,
+      "sources": [
+        "2026 Scholarship.pdf"
+      ],
+      "answer": "Based on the provided documents, the closing date to apply for the JAWHAR Scholarship is:\n\n* One month before the registration date of each intake",
+      "relevant": true
+    },
+    "h06": {
+      "grounded": true,
+      "sources": [
+        "2026 Scholarship.pdf"
+      ],
+      "answer": "Based on the provided documents, the MMU Alumni discount is as follows:\n\n* **For Bachelor's Degree Programmes:** A **10% discount** of programme fees is given to MMU Diploma Alumni or his/her children pursuing studies at MMU's Bachelor's Degree Programmes.\n* **For Postgraduate Students:** A **20% discount** of programme fees is given under the MMU Alumni Discount.",
+      "relevant": true
+    },
+    "h07": {
+      "grounded": true,
+      "sources": [
+        "2926 March Student Guide.pdf"
+      ],
+      "answer": "The main registration on Welcoming Day is at the following time:\n\n* 08.45 AM – 11.00 AM",
+      "relevant": true
+    },
+    "h08": {
+      "grounded": true,
+      "sources": [
+        "2025 MMU PostGraduate June.pdf"
+      ],
+      "answer": "* You will study alongside approximately 1,600 international students from over 70 countries at MMU.",
+      "relevant": true
+    },
+    "h09": {
+      "grounded": true,
+      "sources": [
+        "MMU Melaka Facilities open hour.pdf",
+        "Campus Directory"
+      ],
+      "answer": "The CIMB ATM is located at:\n\n* Student Plaza Complex, MMU Melaka Campus (Plaza Siswa)",
+      "relevant": true
+    },
+    "h10": {
+      "grounded": true,
+      "sources": [
+        "2026 Academic Calendar.pdf",
+        "2926 March Student Guide.pdf"
+      ],
+      "answer": "Based on the academic calendar, Deepavali in 2026 falls on the following dates:\n\n* **8 November 2026 (Sunday):** Deepavali\n* **9 November 2026 (Monday):** Deepavali - Replacement",
+      "relevant": true
+    },
+    "h11": {
+      "grounded": true,
+      "sources": [
+        "Lecturer Cv Info.pdf"
+      ],
+      "answer": "Based on the provided information, Mr. Alvin Lim's research interests include:\n\n* Deep learning\n* Computer vision\n* Image processing\n* Software engineering",
+      "relevant": true
+    },
+    "hn1": {
+      "grounded": false,
+      "sources": [],
+      "answer": "I'm sorry, I couldn't find that specific information in the current data. Please contact the Student Service Centre email ssc@mmu.edu.my for further assistance.",
+      "correct_no_answer": true
+    },
+    "hn2": {
+      "grounded": false,
+      "sources": [],
+      "answer": "I'm sorry, I couldn't find that specific information in the current data. Please contact the Student Service Centre email ssc@mmu.edu.my for further assistance.",
+      "correct_no_answer": true
+    },
+    "hn3": {
+      "grounded": false,
+      "sources": [],
+      "answer": "I'm sorry, I couldn't find that specific information in the current data. Please contact the Student Service Centre email ssc@mmu.edu.my for further assistance.",
+      "correct_no_answer": true
+    }
+  }
+}
