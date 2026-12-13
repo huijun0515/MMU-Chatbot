@@ -158,7 +158,7 @@ def render_cgpa_calculator():
         st.markdown("---")
         st.markdown("#### 📝 This Semester")
 
-        h1, h2, h3, h4 = st.columns([3, 1, 3, 0.4])
+        h1, h2, h3, h4 = st.columns([3, 1, 3, 0.7])
         with h1: st.caption("Course (optional)")
         with h2: st.caption("Credits ✱")
         with h3: st.caption("Grade ✱")
@@ -168,7 +168,7 @@ def render_cgpa_calculator():
         for i, subj in enumerate(st.session_state.subjects):
             uid = subj["id"]
             
-            c1, c2, c3, c4 = st.columns([3, 1, 3, 0.4])
+            c1, c2, c3, c4 = st.columns([3, 1, 3, 0.7], vertical_alignment="center")
             with c1:
                 subj["name"] = st.text_input("Course", value=subj["name"], placeholder="e.g. TCE1111", key=f"n_{uid}", label_visibility="collapsed")
             with c2:
@@ -178,7 +178,7 @@ def render_cgpa_calculator():
                 subj["grade"] = st.selectbox("Grade", GRADE_LABELS, index=idx, key=f"g_{uid}", label_visibility="collapsed")
             with c4:
                 if len(st.session_state.subjects) > 1:
-                    if st.button("✕", key=f"del_{uid}", help="Remove this subject"):
+                    if st.button("✕", key=f"del_{uid}", help="Remove this subject", type="tertiary"):
                         to_delete = i
 
         if to_delete is not None:
