@@ -97,6 +97,8 @@ text = page_text(app)
 check("student page renders without exceptions", not app.exception, str(app.exception))
 check("hero shows the pinned event with countdown", "Career Fair" in text and "Next up · in 4 days" in text)
 check("grid counts upcoming minus hero (2)", "Upcoming · 2 events" in text)
+check("hero offers 'Full details' so a long description can be read in full",
+      any(b.label == "Full details" for b in app.button))
 check("admin text is HTML-escaped (no raw <script>/<img/<b>)", "<script>alert" not in text and "<img src=x" not in text and "<b>IT</b>" not in text and "&lt;script&gt;" in text)
 check("drafts never shown to students", "Hidden Draft" not in text)
 check("no past-events section yet beyond migrated one", "Past events · 1 event" in text)
@@ -108,6 +110,14 @@ app.session_state["ev_cat"] = "All"
 app.session_state["ev_when"] = "This week"
 app.run()
 check("'This week' keeps only this week's events", "Upcoming · 1 event" in page_text(app))  # talk (12 Nov); hack night is next week
+
+import events as ev_page  # noqa: E402
+long_text = "First paragraph.\r\n\r\n\r\nSecond line one\nline two. " + "word " * 80
+paras = ev_page._paragraphs(long_text + "<b>x</b>")
+check("full description keeps every paragraph and stays escaped",
+      paras.count("<p>") == 2 and "<br>" in paras and "&lt;b&gt;" in paras and "<b>x" not in paras)
+teaser, cut = ev_page._preview(long_text)
+check("hero teaser is cut at a word boundary", cut and teaser.endswith("…") and not teaser[:-1].endswith(" wor"))
 
 # ── events expire by themselves (fake the date) ──────────────────────────
 db.set_now(NOW + dt.timedelta(days=3))  # Fri 13 Nov: the talk (12 Nov) has ended

@@ -14,6 +14,7 @@ import datetime as dt
 import html
 import io
 import os
+import re
 
 import streamlit as st
 from PIL import Image
@@ -22,6 +23,7 @@ from core import config, events_db as db
 from core.logging_setup import logger
 from core.posters import PosterError, delete_poster, poster_path, save_poster
 from locations import get_location, list_locations
+from ui import nav
 from ui.layout import page_footer, page_header
 from ui.styles import CATEGORY_COLOURS
 
@@ -66,10 +68,26 @@ def _venue(event):
 
 
 def _go_to_place(location_id):
+    """Open the Places page searching for this venue."""
     loc = get_location(location_id)
     if loc:
-        st.session_state.places_query = loc["name"]
-        st.session_state.current_page = "Places"
+        nav.switch("places", places_query=loc["name"])
+
+
+def _paragraphs(text):
+    """Escaped HTML: blank lines become paragraphs (however many there are), single newlines <br>."""
+    normalized = (text or "").replace("\r\n", "\n")
+    blocks = [b.strip() for b in re.split(r"\n\s*\n", normalized) if b.strip()]
+    return "".join(f"<p>{esc(b).replace(chr(10), '<br>')}</p>" for b in blocks)
+
+
+def _preview(text, limit=220):
+    """A one-paragraph teaser: whitespace collapsed, cut at a word boundary."""
+    flat = " ".join((text or "").split())
+    if len(flat) <= limit:
+        return flat, False
+    cut = flat[:limit].rsplit(" ", 1)[0].rstrip(",.;:-–")
+    return cut + "…", True
 
 
 def _known_location(event):
@@ -106,10 +124,8 @@ def _event_dialog(event_id):
     loc = _known_location(event)
     if loc and st.button("Where is this?", key=f"dlg_where_{event_id}", type="tertiary"):
         _go_to_place(event["venue_location_id"])
-        st.rerun()
     if event["description"]:
-        st.markdown(f"<div class='dlg-text'>{esc(event['description']).replace(chr(10), '<br>')}</div>",
-                    unsafe_allow_html=True)
+        st.markdown(f"<div class='dlg-text ev-desc'>{_paragraphs(event['description'])}</div>", unsafe_allow_html=True)
     if event["organiser"]:
         st.markdown(f"<div class='dlg-muted'>Organised by <b>{esc(event['organiser'])}</b></div>",
                     unsafe_allow_html=True)
@@ -135,25 +151,36 @@ def _render_hero(event, now):
                     f"<div class='ev-hero-row'>🕒 {db.format_time(event)}</div>"]
             if venue:
                 rows.append(f"<div class='ev-hero-row'>📍 {esc(venue)}</div>")
-            desc = esc(event["description"][:220]) + ("…" if len(event["description"]) > 220 else "")
-            organiser = f" Organised by {esc(event['organiser'])}." if event["organiser"] else ""
+            teaser, _ = _preview(event["description"])
+            organiser = (f"<div class='ev-hero-org'>Organised by {esc(event['organiser'])}</div>"
+                         if event["organiser"] else "")
             st.markdown(
                 "<div class='ev-hero-text'>"
                 f"<span class='ev-badge-red'>Next up · {db.countdown_label(event, now).lower()}</span>"
                 f"<span class='ev-badge-blue'>{esc(event['category'])}</span>"
                 f"<h2>{esc(event['title'])}</h2>{''.join(rows)}"
-                f"<div class='ev-hero-desc'>{desc}{organiser}</div></div>", unsafe_allow_html=True)
-            b1, b2, b3 = st.columns([1, 1.3, 1])
-            with b1:
-                if event["registration_url"]:
-                    st.link_button("Register", event["registration_url"], type="primary")
-            with b2:
-                st.download_button("Add to calendar", db.ics(event), file_name="event.ics", mime="text/calendar",
-                                   key="hero_ics")
-            with b3:
-                if _known_location(event):
-                    st.button("Where is this?", key="hero_where", type="tertiary",
-                              on_click=_go_to_place, args=(event["venue_location_id"],))
+                + (f"<div class='ev-hero-desc'>{esc(teaser)}</div>" if teaser else "")
+                + f"{organiser}</div>", unsafe_allow_html=True)
+
+            # Only the actions this event has, so the row never shows empty gaps.
+            actions = ["details", "ics"]
+            if event["registration_url"]:
+                actions.insert(0, "register")
+            if _known_location(event):
+                actions.append("where")
+            for col, action in zip(st.columns(len(actions)), actions):
+                with col:
+                    if action == "register":
+                        st.link_button("Register", event["registration_url"], type="primary", width="stretch")
+                    elif action == "details":
+                        if st.button("Full details", key="hero_details", icon=":material/article:", width="stretch"):
+                            _event_dialog(event["id"])
+                    elif action == "ics":
+                        st.download_button("Add to calendar", db.ics(event), file_name="event.ics",
+                                           mime="text/calendar", key="hero_ics", width="stretch")
+                    elif action == "where":
+                        if st.button("Where is this?", key="hero_where", type="tertiary"):
+                            _go_to_place(event["venue_location_id"])
 
 
 def _card_html(event, past=False):

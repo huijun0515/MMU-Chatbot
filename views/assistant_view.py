@@ -33,7 +33,7 @@ FEATURES = [
     ("🗓️", "Live events", "What is on this week, with venue and registration link."),
 ]
 WELCOME = ("Hello! I am the MMU Campus Assistant. Ask me about academic regulations, the calendar, "
-           "scholarships, opening hours, campus locations or upcoming events — in English, Bahasa Melayu or 中文.")
+           "scholarships, opening hours, campus locations or upcoming events — in English, Bahasa Melayu or Chinese.")
 
 
 @st.cache_resource
@@ -126,7 +126,7 @@ def _voice_panel():
         return
     n = st.session_state.setdefault("voice_n", 0)
     with st.popover("Ask by voice", icon=":material/mic:"):
-        st.caption(f"Record up to {config.VOICE_MAX_SECONDS} s in English, Bahasa Melayu or 中文, then check the text "
+        st.caption(f"Record up to {config.VOICE_MAX_SECONDS} s in English, Bahasa Melayu or Chinese, then check the text "
                    "before sending. The microphone needs HTTPS or localhost and the browser must be allowed to use it "
                    "(if recording does nothing, click the lock icon in the address bar and allow the microphone).")
         audio = st.audio_input("Record your question", key=f"voice_audio_{n}")
@@ -206,7 +206,7 @@ def render_assistant_page():
     st.markdown("<div class='privacy-note'>Questions and answers are logged anonymously to improve this assistant — "
                 "no names or student IDs. See the privacy notice in the footer.</div>", unsafe_allow_html=True)
     _voice_panel()
-    typed = st.chat_input("Ask about MMU — English, Bahasa Melayu or 中文", max_chars=config.CHAT_MAX_CHARS)
+    typed = st.chat_input("Ask about MMU — English, Bahasa Melayu or Chinese", max_chars=config.CHAT_MAX_CHARS)
 
     input_mode, voice_edited = st.session_state.pop("input_mode", "text"), None
     if typed:

@@ -1,32 +1,39 @@
 """
 The app's CSS, in one place.
 
-Colours are CSS variables set from the active Streamlit theme (light/dark),
-so no page hardcodes a colour. Most styling comes from .streamlit/config.toml
+Colours are CSS variables (TOKENS) that adapt to the active theme in the
+browser, so no page hardcodes a colour and a light/dark switch needs no rerun. Most styling comes from .streamlit/config.toml
 (theme + sidebar theme); the CSS here only covers what Streamlit's theme
 cannot express: cards, badges, the events hero, and phone-width layout.
 """
 
 import streamlit as st
 
-LIGHT = {
-    "--mmu-blue": "#0033A0", "--mmu-blue-dark": "#002B7F", "--mmu-red": "#E31837",
-    "--surface": "#FFFFFF", "--surface-2": "#F3F6FC", "--border": "#E5E7EB",
-    "--text": "#1F2937", "--text-2": "#4B5563", "--text-3": "#6B7280",
-    "--chip-bg": "#EEF3FF", "--chip-fg": "#0033A0",
-    "--ok-bg": "#DCFCE7", "--ok-fg": "#166534", "--warn-bg": "#FEF9C3", "--warn-fg": "#854D0E",
-    "--bad-bg": "#FEE2E2", "--bad-fg": "#991B1B", "--info-bg": "#DBEAFE", "--info-fg": "#1E40AF",
-    "--shadow": "0 1px 4px rgba(0,0,0,.12)",
-}
-DARK = {
-    **LIGHT,
-    "--mmu-blue": "#5B8DEF", "--mmu-blue-dark": "#0B1F4D", "--mmu-red": "#FF4D63",
-    "--surface": "#141A26", "--surface-2": "#1A2235", "--border": "#2A3447",
-    "--text": "#E5E7EB", "--text-2": "#C3C9D4", "--text-3": "#9AA3B2",
-    "--chip-bg": "#1E2A47", "--chip-fg": "#9DBBFF",
-    "--ok-bg": "#113B25", "--ok-fg": "#86EFAC", "--warn-bg": "#3F3313", "--warn-fg": "#FDE68A",
-    "--bad-bg": "#451A1A", "--bad-fg": "#FCA5A5", "--info-bg": "#1E2A47", "--info-fg": "#9DBBFF",
-    "--shadow": "0 1px 4px rgba(0,0,0,.5)",
+# One set of colour tokens for BOTH themes. Streamlit can switch light/dark in the
+# browser without re-running the app, so colours chosen on the server would go stale
+# (dark-theme text on a light page). Instead every token is derived in CSS from the
+# current text colour (currentColor), which Streamlit always sets correctly:
+#   - text shades and borders are that colour with transparency;
+#   - accent and status colours are mixed towards it, so they darken on a light page
+#     and lighten on a dark one and stay readable on both;
+#   - solid fills that carry white text (welcome banner, event hero, table header)
+#     use the fixed MMU blue, which works on either background.
+TOKENS = {
+    "--brand": "#0033A0", "--brand-dark": "#002B7F", "--mmu-red": "#E31837",
+    "--mmu-blue": "color-mix(in srgb, #2F6FE4 72%, currentColor)",
+    "--surface": "transparent",
+    "--surface-2": "color-mix(in srgb, currentColor 5%, transparent)",
+    "--border": "color-mix(in srgb, currentColor 15%, transparent)",
+    "--text": "currentColor",
+    "--text-2": "color-mix(in srgb, currentColor 80%, transparent)",
+    "--text-3": "color-mix(in srgb, currentColor 62%, transparent)",
+    "--chip-bg": "color-mix(in srgb, #2F6FE4 14%, transparent)",
+    "--chip-fg": "color-mix(in srgb, #2F6FE4 70%, currentColor)",
+    "--ok-bg": "color-mix(in srgb, #16A34A 16%, transparent)", "--ok-fg": "color-mix(in srgb, #16A34A 62%, currentColor)",
+    "--warn-bg": "color-mix(in srgb, #CA8A04 18%, transparent)", "--warn-fg": "color-mix(in srgb, #CA8A04 62%, currentColor)",
+    "--bad-bg": "color-mix(in srgb, #DC2626 16%, transparent)", "--bad-fg": "color-mix(in srgb, #DC2626 62%, currentColor)",
+    "--info-bg": "color-mix(in srgb, #2563EB 15%, transparent)", "--info-fg": "color-mix(in srgb, #2563EB 62%, currentColor)",
+    "--shadow": "0 1px 4px rgba(0,0,0,.18)",
 }
 
 # Decorative poster backgrounds (white text on top) — used when an event has no poster image.
@@ -38,7 +45,7 @@ CATEGORY_COLOURS = {
 BASE_CSS = """
 <style>
 /* ── page chrome ─────────────────────────────────────────────── */
-.block-container { padding-top: 1.6rem; padding-bottom: 2.5rem; }
+.block-container { padding-top: 4.25rem; padding-bottom: 2.5rem; }  /* clears the 60px top bar */
 .pg-eyebrow { font-size:.72rem; font-weight:700; letter-spacing:.08em; color:var(--mmu-blue); text-transform:uppercase; }
 .pg-title { font-size:2rem; font-weight:800; color:var(--text); margin:0; line-height:1.15; }
 .pg-sub { color:var(--text-2); margin:4px 0 14px; }
@@ -69,7 +76,7 @@ img[data-testid="stSidebarLogo"], img[data-testid="stLogo"] { background:#fff; p
 mark { background:#FDE68A; color:#111827; padding:0 2px; border-radius:3px; }
 
 /* ── chat ────────────────────────────────────────────────────── */
-.welcome { background:linear-gradient(135deg, var(--mmu-blue-dark) 0%, var(--mmu-blue) 100%); color:#fff;
+.welcome { background:linear-gradient(135deg, var(--brand-dark) 0%, var(--brand) 100%); color:#fff;
            border-radius:18px; padding:26px 28px; margin-bottom:14px; }
 .feature-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:0 0 18px; }
 .feature { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:16px; display:flex;
@@ -102,7 +109,7 @@ mark { background:#FDE68A; color:#111827; padding:0 2px; border-radius:3px; }
 .loc-sub { font-size:.8rem; color:var(--text-3); }
 
 /* ── events ──────────────────────────────────────────────────── */
-.st-key-ev_hero { background:var(--mmu-blue); border-radius:20px; padding:0 !important; overflow:hidden; }
+.st-key-ev_hero { background:var(--brand); border-radius:20px; padding:0 !important; overflow:hidden; }
 .st-key-ev_hero [data-testid="stHorizontalBlock"] { gap:0 !important; align-items:stretch; }
 .st-key-ev_hero [data-testid="stColumn"]:first-child { position:relative; min-height:340px; }
 .st-key-ev_hero [data-testid="stColumn"]:first-child [data-testid="stElementContainer"],
@@ -114,13 +121,16 @@ mark { background:#FDE68A; color:#111827; padding:0 2px; border-radius:3px; }
 .ev-hero-text { padding:26px 0 6px; color:#fff; }
 .ev-hero-text h2 { color:#fff; font-size:1.7rem; line-height:1.2; margin:12px 0 14px; padding:0; }
 .ev-hero-row { margin:5px 0; font-size:.95rem; color:#fff; }
-.ev-hero-desc { color:rgba(255,255,255,.85); font-size:.88rem; margin:12px 0 4px; }
+.ev-hero-desc { color:rgba(255,255,255,.85); font-size:.88rem; margin:12px 0 4px; line-height:1.5; }
+.ev-hero-org { color:rgba(255,255,255,.7); font-size:.82rem; margin:6px 0 10px; }
 .ev-badge-red { display:inline-block; background:var(--mmu-red); color:#fff; font-size:.72rem; font-weight:700;
                 padding:3px 11px; border-radius:999px; margin-right:6px; }
 .ev-badge-blue { display:inline-block; background:rgba(255,255,255,.18); color:#fff; font-size:.72rem;
                  font-weight:700; padding:3px 11px; border-radius:999px; }
 .st-key-ev_hero [data-testid="stColumn"]:last-child { padding:0 28px 24px; }
 .st-key-ev_hero [data-testid="stColumn"]:last-child [data-testid="stColumn"] { padding:0 !important; min-height:0; }
+.st-key-ev_hero [data-testid="stColumn"]:last-child [data-testid="stHorizontalBlock"] { gap:.6rem !important; flex-wrap:wrap; }
+.ev-desc p { margin:0 0 .7em; line-height:1.55; }
 .st-key-ev_hero button, .st-key-ev_hero [data-testid="stDownloadButton"] button {
     background:transparent !important; color:#fff !important; border:1px solid rgba(255,255,255,.55) !important; }
 .st-key-ev_hero a[data-testid="stBaseLinkButton-primary"] { background:var(--mmu-red) !important; color:#fff !important; border:none !important; }
@@ -145,7 +155,8 @@ mark { background:#FDE68A; color:#111827; padding:0 2px; border-radius:3px; }
 .ev-org { font-size:.78rem; color:var(--text-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .ev-orgline { border-top:1px solid var(--border); margin:0 16px 8px; }
 .ev-past { opacity:.55; filter:grayscale(.6); }
-.ev-dlg-poster { width:100%; aspect-ratio:16/9; max-height:320px; background-size:cover; background-position:center;
+.ev-dlg-poster { width:100%; aspect-ratio:16/9; max-height:420px; background-size:contain; background-repeat:no-repeat;
+                 background-position:center; background-color:var(--surface-2);
                  border-radius:14px; display:flex; align-items:flex-end; padding:20px; box-sizing:border-box; }
 .ev-dlg-poster b { color:#fff; font-size:1.8rem; font-weight:800; text-transform:uppercase; line-height:1.05; }
 .ev-dlg-box { border:1px solid var(--border); border-radius:12px; padding:10px 14px; margin:10px 0; }
@@ -163,7 +174,7 @@ mark { background:#FDE68A; color:#111827; padding:0 2px; border-radius:3px; }
 .deans-badge { background:var(--warn-bg); color:var(--warn-fg); border-radius:10px; padding:10px 14px; text-align:center;
                font-weight:700; font-size:.85rem; margin-top:8px; }
 .grade-table { width:100%; border-collapse:collapse; font-size:.9rem; }
-.grade-table th { background:var(--mmu-blue); color:#fff; padding:10px 16px; text-align:center; }
+.grade-table th { background:var(--brand); color:#fff; padding:10px 16px; text-align:center; }
 .grade-table td { padding:7px 16px; text-align:center; border-bottom:1px solid var(--border); color:var(--text); }
 
 /* ── phones ──────────────────────────────────────────────────── */
@@ -182,12 +193,6 @@ mark { background:#FDE68A; color:#111827; padding:0 2px; border-radius:3px; }
 
 
 def inject_css():
-    """Set the colour variables for the active theme and the shared CSS."""
-    theme_type = "light"
-    try:
-        theme_type = st.context.theme.type or "light"
-    except Exception:
-        pass
-    tokens = DARK if theme_type == "dark" else LIGHT
-    variables = ";".join(f"{k}:{v}" for k, v in tokens.items())
+    """The colour tokens and the shared CSS. Theme-independent: see TOKENS."""
+    variables = ";".join(f"{k}:{v}" for k, v in TOKENS.items())
     st.markdown(f"<style>:root{{{variables}}}</style>" + BASE_CSS, unsafe_allow_html=True)

@@ -34,7 +34,7 @@ textColor = "#FFFFFF"
 linkColor = "#FFFFFF"
 
 [client]
-toolbarMode = "minimal"
+toolbarMode = "viewer"
 
 [server]
 maxUploadSize = 20
